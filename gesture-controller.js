@@ -441,7 +441,7 @@ export class HandGestureController {
           this.pinching = true;
           this.releaseFrames = 0;
           this.voteWindow.length = 0;
-          this._emitBadge('pinch', '捏住 · 拿起照片');
+          this._emitBadge('pinch', '🤏 捏住 · 拿起照片');
           if (this.callbacks.onPinchStart) this.callbacks.onPinchStart();
           return;
         }
@@ -458,7 +458,7 @@ export class HandGestureController {
         }
       } else {
         this.releaseFrames = 0;
-        this._emitBadge('pinch', '捏住 · 拿起照片');
+        this._emitBadge('pinch', '🤏 捏住 · 拿起照片');
         return;
       }
     }
@@ -495,32 +495,32 @@ export class HandGestureController {
     if (bestCount >= 5) {
       const now = performance.now();
       if (winner === 'fist') {
-        this._emitBadge('fist', '握拳 · 聚成一棵树');
+        this._emitBadge('fist', '✊ 握拳 · 聚成一棵树');
         if (this.callbacks.onFist) this.callbacks.onFist();
       } else if (winner === 'open') {
-        this._emitBadge('open', '张开 · 散成星河');
+        this._emitBadge('open', '🖐️ 张开 · 散成星河');
         if (this.callbacks.onOpenPalm) this.callbacks.onOpenPalm();
       } else if (winner === 'victory') {
-        this._emitBadge('victory', '比耶 · 绽放烟花');
+        this._emitBadge('victory', '✌️ 比耶 · 绽放烟花');
         if (now - this.lastOneShotAt.victory > 1500) {
           this.lastOneShotAt.victory = now;
           if (this.callbacks.onVictory) this.callbacks.onVictory();
         }
       } else if (winner === 'point_up') {
-        this._emitBadge('point_up', '点指 · 翻看相片背面');
+        this._emitBadge('point_up', '☝️ 点指 · 翻看相片背面');
         if (now - this.lastOneShotAt.point_up > 1400) {
           this.lastOneShotAt.point_up = now;
           if (this.callbacks.onPointUp) this.callbacks.onPointUp();
         }
       } else if (winner === 'iloveyou') {
-        this._emitBadge('iloveyou', '爱意 · 切换主题');
+        this._emitBadge('iloveyou', '🤟 爱意 · 切换主题');
         if (now - this.lastOneShotAt.iloveyou > 1800) {
           this.lastOneShotAt.iloveyou = now;
           if (this.callbacks.onILoveYou) this.callbacks.onILoveYou();
         }
       }
     } else if (moved) {
-      this._emitBadge('move', '移动 · 转动视角');
+      this._emitBadge('move', '👋 移动 · 转动视角');
     } else {
       this._emitBadge('', '');
     }

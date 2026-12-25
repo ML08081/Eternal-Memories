@@ -619,7 +619,7 @@
   /* 右侧手势骨架追踪 HUD */
   .hand-box {
     position: relative;
-    width: 186px; height: 132px;
+    width: 208px; height: 136px;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.22);
     background: rgba(6, 7, 14, 0.58);
@@ -630,7 +630,7 @@
   }
   .gesture-hud {
     position: fixed; top: 68px; right: 28px;
-    width: 186px;
+    width: 208px;
     display: flex; flex-direction: column; gap: 10px;
     pointer-events: auto;
     opacity: 0;
@@ -702,15 +702,23 @@
     transition: color 0.2s ease, text-shadow 0.2s ease;
   }
   .gesture-row .g-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-size: 10.5px; font-weight: 500;
-    letter-spacing: 0.08em;
-    padding: 1.5px 7px;
+    letter-spacing: 0.05em;
+    padding: 2px 7px;
     border-radius: 5px;
     border: 1px solid rgba(255, 240, 224, 0.14);
     background: rgba(255, 250, 245, 0.06);
-    color: rgba(255, 248, 240, 0.9);
+    color: rgba(255, 248, 240, 0.92);
     white-space: nowrap;
     transition: all 0.2s ease;
+  }
+  .gesture-row .g-emoji {
+    font-size: 13px;
+    line-height: 1;
+    font-style: normal;
   }
   .gesture-row .g-desc {
     text-align: right;
@@ -1670,8 +1678,8 @@
     .top-badge { font-size: 10px; }
     .code-runner-hud { display: none; }
     .top-countdown { top: 15px; right: 16px; font-size: 12px; }
-    .gesture-hud { top: 52px; right: 14px; width: 146px; }
-    .hand-box { width: 146px; height: 102px; }
+    .gesture-hud { top: 52px; right: 14px; width: 172px; }
+    .hand-box { width: 172px; height: 108px; }
     .gesture-row { font-size: 10.5px; }
     .bottom-left { left: 16px; bottom: 82px; max-width: 85vw; }
     .script-title { font-size: clamp(34px, 10vw, 48px); margin-bottom: 8px; }
@@ -1893,31 +1901,31 @@
       </div>
       <div class="gesture-guide">
         <div class="gesture-row" data-gesture="fist">
-          <span class="g-key">握拳</span>
+          <span class="g-key"><i class="g-emoji">✊</i><span>握拳</span></span>
           <span class="g-desc">聚成一棵树</span>
         </div>
         <div class="gesture-row" data-gesture="open">
-          <span class="g-key">张开</span>
+          <span class="g-key"><i class="g-emoji">🖐️</i><span>张开</span></span>
           <span class="g-desc">散成星河</span>
         </div>
         <div class="gesture-row" data-gesture="pinch">
-          <span class="g-key">捏住</span>
+          <span class="g-key"><i class="g-emoji">🤏</i><span>捏住</span></span>
           <span class="g-desc">拿起照片 · 松开放回</span>
         </div>
         <div class="gesture-row" data-gesture="point_up">
-          <span class="g-key">点指</span>
+          <span class="g-key"><i class="g-emoji">☝️</i><span>点指</span></span>
           <span class="g-desc">翻看相片背面</span>
         </div>
         <div class="gesture-row" data-gesture="victory">
-          <span class="g-key">比耶</span>
+          <span class="g-key"><i class="g-emoji">✌️</i><span>比耶</span></span>
           <span class="g-desc">绽放烟花 / 切照片</span>
         </div>
         <div class="gesture-row" data-gesture="iloveyou">
-          <span class="g-key">爱意</span>
+          <span class="g-key"><i class="g-emoji">🤟</i><span>爱意</span></span>
           <span class="g-desc">切换主题背景</span>
         </div>
         <div class="gesture-row" data-gesture="move">
-          <span class="g-key">移动</span>
+          <span class="g-key"><i class="g-emoji">👋</i><span>移动</span></span>
           <span class="g-desc">转动视角</span>
         </div>
       </div>
@@ -2210,7 +2218,7 @@
 /* ============================================================================
  *  Merry Christmas · 3D 粒子圣诞树 & 星河拍立得 & MediaPipe 摄像头手势隔空交互
  * ============================================================================ */
-import { HandGestureController } from './gesture-controller.js?v=4';
+import { HandGestureController } from './gesture-controller.js?v=5';
 
 // 等待专属星光登录验证通过后再加载照片记忆与 3D 场景
 if (window.__ETERNAL_AUTH_READY__) {

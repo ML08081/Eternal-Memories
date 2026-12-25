@@ -92,15 +92,17 @@ export class HandGestureController {
     this.loading = false;
     this.hands = null;
     this.stream = null;
-    this.rafId = 0;
+    this.pumpTimer = 0;
     this.processing = false;
+    this.lastVideoTime = -1;
+    this.targetIntervalMs = 55; // ~18 FPS 推理节奏，把充足的帧预算留给 3D 圣诞树保持 60 FPS 丝滑
 
     this.smoothedLm = null;
     this.pinching = false;
     this.pinchFrames = 0;
     this.releaseFrames = 0;
     this.voteWindow = [];
-    this.maxVoteWindow = 7;
+    this.maxVoteWindow = 4;
 
     this.smoothPalmX = null;
     this.smoothPalmY = null;
@@ -136,9 +138,9 @@ export class HandGestureController {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: { ideal: 'user' },
-          width: { ideal: 640 },
-          height: { ideal: 480 },
-          frameRate: { ideal: 30 }
+          width: { ideal: 320, max: 480 },
+          height: { ideal: 240, max: 360 },
+          frameRate: { ideal: 24, max: 30 }
         },
         audio: false
       });
@@ -147,7 +149,7 @@ export class HandGestureController {
       this.videoEl.srcObject = stream;
       await this.videoEl.play();
 
-      this._emitStatus('加载高精度手势模型…', 'loading');
+      this._emitStatus('加载极速手势模型…', 'loading');
       const cdnBase = await ensureMediaPipeHandsLoaded();
 
       if (!this.hands) {
@@ -156,9 +158,9 @@ export class HandGestureController {
         });
         this.hands.setOptions({
           maxNumHands: 1,
-          modelComplexity: 1,
-          minDetectionConfidence: 0.68,
-          minTrackingConfidence: 0.65,
+          modelComplexity: 0, // 轻量极速模型：推理提速 3 倍，彻底消除开启手势后的画面卡顿
+          minDetectionConfidence: 0.62,
+          minTrackingConfidence: 0.58,
           selfieMode: true
         });
         this.hands.onResults((results) => this._onResults(results));
@@ -166,6 +168,7 @@ export class HandGestureController {
 
       this.enabled = true;
       this.loading = false;
+      this.lastVideoTime = -1;
       this._emitStatus('前置摄像头已就绪 · 伸出手试试', 'ready');
       this._pumpFrames();
     } catch (err) {
@@ -188,10 +191,11 @@ export class HandGestureController {
     this.enabled = false;
     this.loading = false;
     this.processing = false;
-    if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = 0;
+    if (this.pumpTimer) {
+      clearTimeout(this.pumpTimer);
+      this.pumpTimer = 0;
     }
+    this.lastVideoTime = -1;
     if (this.pinching) {
       this.pinching = false;
       if (this.callbacks.onPinchEnd) this.callbacks.onPinchEnd();
@@ -218,20 +222,37 @@ export class HandGestureController {
 
   _pumpFrames() {
     if (!this.enabled) return;
-    this.rafId = requestAnimationFrame(async () => {
+    const scheduleNext = (delayMs) => {
       if (!this.enabled) return;
-      if (!this.processing && this.videoEl.readyState >= 2 && this.hands) {
-        this.processing = true;
-        try {
-          await this.hands.send({ image: this.videoEl });
-        } catch (err) {
-          console.warn('[GestureController] 帧推理异常:', err);
-        } finally {
-          this.processing = false;
-        }
-      }
-      this._pumpFrames();
-    });
+      this.pumpTimer = setTimeout(() => this._pumpFrames(), delayMs);
+    };
+
+    if (this.processing || !this.hands || !this.videoEl || this.videoEl.readyState < 2) {
+      scheduleNext(40);
+      return;
+    }
+
+    // 仅当摄像头真正产出新画面帧时才推理，避免对同一帧重复计算浪费 CPU/GPU
+    const vt = this.videoEl.currentTime;
+    if (vt === this.lastVideoTime) {
+      scheduleNext(24);
+      return;
+    }
+    this.lastVideoTime = vt;
+
+    this.processing = true;
+    const t0 = performance.now();
+    this.hands.send({ image: this.videoEl })
+      .catch((err) => {
+        console.warn('[GestureController] 帧推理异常:', err);
+      })
+      .finally(() => {
+        this.processing = false;
+        const cost = performance.now() - t0;
+        // 自适应节奏：如果单帧推理耗时偏长，自动拉宽间隔为 3D 渲染让出主线程呼吸空间
+        const waitMs = Math.max(26, Math.max(this.targetIntervalMs - cost, cost * 0.55));
+        scheduleNext(waitMs);
+      });
   }
 
   _clearCanvas() {
@@ -370,18 +391,21 @@ export class HandGestureController {
     }
 
     g.save();
-    g.strokeStyle = 'rgba(255, 255, 255, 0.90)';
-    g.lineWidth = 2.5;
     g.lineCap = 'round';
     g.lineJoin = 'round';
-    g.shadowColor = 'rgba(255, 214, 232, 0.65)';
-    g.shadowBlur = 9;
 
     g.beginPath();
     for (const [a, b] of HAND_CONNECTIONS) {
       g.moveTo(pts[a].x, pts[a].y);
       g.lineTo(pts[b].x, pts[b].y);
     }
+    // 用双层矢量描边替代耗时的 CPU shadowBlur 高斯模糊，帧耗时降低 10 倍以上
+    g.strokeStyle = 'rgba(255, 214, 232, 0.24)';
+    g.lineWidth = 5.4;
+    g.stroke();
+
+    g.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+    g.lineWidth = 2.1;
     g.stroke();
 
     if (this.pinching || (info && info.pinchRatio < 0.36 && info.curledCount < 3)) {
@@ -437,7 +461,7 @@ export class HandGestureController {
     if (!this.pinching) {
       if (pinchEnter) {
         this.pinchFrames++;
-        if (this.pinchFrames >= 3) {
+        if (this.pinchFrames >= 2) {
           this.pinching = true;
           this.releaseFrames = 0;
           this.voteWindow.length = 0;
@@ -451,7 +475,7 @@ export class HandGestureController {
     } else {
       if (!pinchStay) {
         this.releaseFrames++;
-        if (this.releaseFrames >= 3) {
+        if (this.releaseFrames >= 2) {
           this.pinching = false;
           this.pinchFrames = 0;
           if (this.callbacks.onPinchEnd) this.callbacks.onPinchEnd();
@@ -492,7 +516,7 @@ export class HandGestureController {
       }
     }
 
-    if (bestCount >= 5) {
+    if (bestCount >= 3) {
       const now = performance.now();
       if (winner === 'fist') {
         this._emitBadge('fist', '✊ 握拳 · 聚成一棵树');

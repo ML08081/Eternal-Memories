@@ -1982,7 +1982,7 @@
     <!-- 右侧手势骨架追踪 HUD（基于 GitHub 开源 MediaPipe Hands） -->
     <aside class="gesture-hud" id="gestureHud" aria-label="手势识别状态">
       <div class="hand-box">
-        <canvas id="handCanvas" width="372" height="264"></canvas>
+        <canvas id="handCanvas" width="240" height="160"></canvas>
         <div class="hand-badge" id="handBadge"></div>
         <button class="cam-bg-toggle" id="btnCamPreview" type="button" title="切换前置摄像头画面叠层" aria-label="切换前置摄像头画面叠层">
           <svg viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h2l1.2-2h4.6l1.2 2h2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-8z" /><circle cx="12" cy="12.5" r="3" /></svg>
@@ -2308,7 +2308,7 @@
 /* ============================================================================
  *  Merry Christmas · 3D 粒子圣诞树 & 星河拍立得 & MediaPipe 摄像头手势隔空交互
  * ============================================================================ */
-import { HandGestureController } from './gesture-controller.js?v=5';
+import { HandGestureController } from './gesture-controller.js?v=6';
 
 // 等待专属星光登录验证通过后再加载照片记忆与 3D 场景
 if (window.__ETERNAL_AUTH_READY__) {
@@ -2779,7 +2779,8 @@ function drawDefaultArtCanvas(art) {
  *  4. Three.js 场景初始化
  * ---------------------------------------------------------------------------- */
 const canvas = document.getElementById('webgl-canvas');
-const getRenderPixelRatio = () => Math.min(window.devicePixelRatio || 1, 1.5);
+let gesturePerfMode = false;
+const getRenderPixelRatio = () => Math.min(window.devicePixelRatio || 1, gesturePerfMode ? 1.0 : 1.5);
 const renderer = new THREE.WebGLRenderer({
   canvas,
   antialias: true,
@@ -2948,6 +2949,23 @@ const purpleGalaxyEngine = (() => {
   let width = 0, height = 0, dpr = 1;
   let deepStars = [], riverStars = [], dustStars = [], nebulaClouds = [], brightFlares = [], shootingStars = [];
   let nextShootAt = performance.now() + 2200;
+  let lastRenderAt = 0;
+
+  // 预渲染柔和星光贴图（避免每帧重复 createRadialGradient 造成 CPU 抖动）
+  const glowSpriteCache = new Map();
+  function getGlowSprite(color) {
+    if (glowSpriteCache.has(color)) return glowSpriteCache.get(color);
+    const c = document.createElement('canvas');
+    c.width = c.height = 32;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, color);
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 32, 32);
+    glowSpriteCache.set(color, c);
+    return c;
+  }
 
   const gauss = () => ((Math.random() + Math.random() + Math.random()) / 3 - 0.5) * 2;
 
@@ -3082,9 +3100,13 @@ const purpleGalaxyEngine = (() => {
 
   function render(now) {
     if (!width || !height) resize();
+    // 平时以 30 FPS、开启手势识别时以 18 FPS 柔和流动，大幅降低 CPU/GPU 负载同时视觉依然如丝顺滑
+    const minStep = gesturePerfMode ? 55 : 32;
+    if (lastRenderAt && now - lastRenderAt < minStep) return;
+    lastRenderAt = now;
     ctx.clearRect(0, 0, width, height);
 
-    // 1. 双股呼吸紫金星云雾带
+    // 1. 双股呼吸紫金星云雾带（使用预渲染柔光贴图，零每帧渐变分配）
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < nebulaClouds.length; i++) {
@@ -3092,13 +3114,8 @@ const purpleGalaxyEngine = (() => {
       const pt = galaxyPoint(c.t, c.spread + Math.sin(now * c.speed + c.phase) * 16, c.strand);
       const pulse = 0.84 + 0.16 * Math.sin(now * c.speed * 1.25 + c.phase);
       const r = c.r * pulse;
-      const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r);
-      grad.addColorStop(0, c.color);
-      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-      ctx.fill();
+      const sp = getGlowSprite(c.color);
+      ctx.drawImage(sp, pt.x - r, pt.y - r, r * 2, r * 2);
     }
     ctx.restore();
 
@@ -3116,23 +3133,19 @@ const purpleGalaxyEngine = (() => {
     // 3. 银河核心柔和微光星尘
     for (let i = 0; i < dustStars.length; i++) {
       const d = dustStars[i];
-      d.t += d.drift;
+      d.t += d.drift * (minStep / 16.6);
       if (d.t > 1.06) d.t -= 1.12;
       const pt = galaxyPoint(d.t, d.spread + Math.sin(now * 0.0005 + d.phase) * 10, 0);
-      const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, d.r);
-      grad.addColorStop(0, d.color);
-      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      const sp = getGlowSprite(d.color);
       ctx.globalAlpha = d.alpha * (0.7 + 0.3 * Math.sin(now * 0.0012 + d.phase));
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, d.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.drawImage(sp, pt.x - d.r, pt.y - d.r, d.r * 2, d.r * 2);
     }
 
     // 4. 沿星河主河道缓缓流动的高密度星粒
+    const stepMul = minStep / 16.6;
     for (let i = 0; i < riverStars.length; i++) {
       const s = riverStars[i];
-      s.t += s.drift;
+      s.t += s.drift * stepMul;
       if (s.t > 1.06) s.t -= 1.12;
       const wobble = Math.sin(now * s.waveFreq + s.phase) * s.waveAmp;
       const pt = galaxyPoint(s.t, s.spread + wobble, s.strand);
@@ -3141,14 +3154,10 @@ const purpleGalaxyEngine = (() => {
       const tw = 0.46 + 0.54 * Math.sin(now * s.twinkleSpeed + s.phase);
       const alpha = s.baseA * tw;
       if (s.glow) {
-        const halo = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, s.r * 3.6);
-        halo.addColorStop(0, s.color);
-        halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        const sp = getGlowSprite(s.color);
+        const hr = s.r * 3.6;
         ctx.globalAlpha = alpha * 0.58;
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, s.r * 3.6, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.drawImage(sp, pt.x - hr, pt.y - hr, hr * 2, hr * 2);
       }
       ctx.globalAlpha = alpha;
       ctx.fillStyle = s.color;
@@ -3179,9 +3188,9 @@ const purpleGalaxyEngine = (() => {
     }
     for (let i = shootingStars.length - 1; i >= 0; i--) {
       const st = shootingStars[i];
-      st.life += 1;
-      st.x += st.vx;
-      st.y += st.vy;
+      st.life += stepMul;
+      st.x += st.vx * stepMul;
+      st.y += st.vy * stepMul;
       const p = st.life / st.maxLife;
       const alpha = Math.sin(p * Math.PI) * 0.90;
       const tailX = st.x - st.vx * 9.5;
@@ -7495,14 +7504,37 @@ btnCamPreview.addEventListener('click', () => {
   showToast(showCamBg ? '已显示前置摄像头叠层' : '已切换为极简纯白线框模式');
 });
 
+function applyDynamicRenderQuality(isGestureActive) {
+  gesturePerfMode = Boolean(isGestureActive);
+  const pr = getRenderPixelRatio();
+  renderer.setPixelRatio(pr);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  treeMat.uniforms.uPixelRatio.value = pr;
+  bgStarMat.uniforms.uPixelRatio.value = pr;
+  mwStarMat.uniforms.uPixelRatio.value = pr;
+  ringShaderMat.uniforms.uPixelRatio.value = pr;
+  snowMat.uniforms.uPixelRatio.value = pr;
+  crystalMat.uniforms.uPixelRatio.value = pr;
+  trailMat.uniforms.uPixelRatio.value = pr;
+  cascadeRingMat.uniforms.uPixelRatio.value = pr;
+  fireflyMat.uniforms.uPixelRatio.value = pr;
+  burstMat.uniforms.uPixelRatio.value = pr;
+  fwMat.uniforms.uPixelRatio.value = pr;
+  starSculptMat.uniforms.uPixelRatio.value = pr;
+  sleighSculptMat.uniforms.uPixelRatio.value = pr;
+  sleighTrailMat.uniforms.uPixelRatio.value = pr;
+}
+
 async function enableGestures() {
   if (gestureController.loading) return;
   gestureHud.classList.add('visible');
   btnGesture.classList.add('active');
+  applyDynamicRenderQuality(true);
   try {
     await gestureController.start();
     showToast('前置摄像头手势识别已开启 ✦');
   } catch (err) {
+    applyDynamicRenderQuality(false);
     gestureHud.classList.remove('visible');
     btnGesture.classList.remove('active');
     showToast(err && err.message ? err.message : '摄像头启动失败，可继续使用鼠标交互', 4500);
@@ -7511,6 +7543,7 @@ async function enableGestures() {
 
 function disableGestures(toast = true) {
   gestureController.stop(true);
+  applyDynamicRenderQuality(false);
   gestureHud.classList.remove('visible');
   btnGesture.classList.remove('active');
   setGestureHighlight('', '');

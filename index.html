@@ -71,7 +71,75 @@
       linear-gradient(180deg, #02050d 0%, #060d1c 50%, #081326 100%);
   }
 
-  /* 真实高清极光 / 雪山星湖实拍与动态银河视频背景层（透明底色不遮挡紫金星河纯宇宙氛围） */
+  /* 紫金星河专属升级版流动星河舞台（基于登录页星河全面升级，动态流淌 + 双重星云光带） */
+  .purple-galaxy-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    background:
+      radial-gradient(ellipse 98% 46% at 50% 50%, rgba(132, 74, 224, 0.28) 0%, rgba(58, 38, 138, 0.16) 44%, transparent 76%),
+      radial-gradient(ellipse 62% 40% at 16% 80%, rgba(176, 86, 228, 0.28) 0%, transparent 66%),
+      radial-gradient(ellipse 64% 40% at 84% 20%, rgba(102, 132, 248, 0.22) 0%, transparent 66%),
+      radial-gradient(ellipse 48% 32% at 54% 48%, rgba(246, 176, 206, 0.15) 0%, transparent 64%),
+      linear-gradient(145deg, #03020d 0%, #090622 38%, #140932 72%, #050312 100%);
+    transition: opacity 0.65s ease;
+  }
+  .purple-galaxy-bg::before {
+    content: "";
+    position: absolute;
+    inset: -28%;
+    pointer-events: none;
+    transform: rotate(-23deg);
+    background:
+      radial-gradient(ellipse 78% 18% at 50% 50%, rgba(206, 152, 255, 0.24) 0%, rgba(142, 102, 244, 0.16) 34%, rgba(244, 168, 212, 0.10) 58%, transparent 80%),
+      radial-gradient(ellipse 56% 10% at 48% 50%, rgba(255, 238, 214, 0.16) 0%, rgba(196, 132, 255, 0.11) 46%, transparent 76%);
+    filter: blur(30px);
+    animation: authGalaxyDrift 20s ease-in-out infinite alternate;
+  }
+  .purple-galaxy-bg::after {
+    content: "";
+    position: absolute;
+    inset: -24%;
+    pointer-events: none;
+    transform: rotate(-16deg);
+    background:
+      radial-gradient(ellipse 64% 12% at 52% 48%, rgba(248, 196, 226, 0.14) 0%, rgba(128, 168, 255, 0.09) 42%, transparent 76%);
+    filter: blur(36px);
+    animation: authGalaxyDrift 26s ease-in-out infinite alternate-reverse;
+  }
+  .purple-galaxy-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+  }
+  .purple-aurora {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(88px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.56;
+    animation: authOrbit 18s ease-in-out infinite alternate;
+  }
+  .purple-aurora-a {
+    width: 520px; height: 520px;
+    bottom: -160px; left: -110px;
+    background: radial-gradient(circle, rgba(176, 92, 242, 0.46), rgba(244, 158, 206, 0.24) 48%, transparent 72%);
+  }
+  .purple-aurora-b {
+    width: 540px; height: 540px;
+    top: -170px; right: -120px;
+    background: radial-gradient(circle, rgba(112, 138, 252, 0.36), rgba(182, 110, 248, 0.24) 50%, transparent 72%);
+    animation-delay: -7s;
+  }
+
+  /* 真实高清极光 / 雪山星湖实拍与动态银河视频背景层（透明底色不遮挡紫金星河流动宇宙氛围） */
   .scene-photo-bg {
     position: fixed; inset: 0; z-index: 0; pointer-events: none;
     overflow: hidden;
@@ -383,17 +451,17 @@
     pointer-events: none;
   }
 
-  /* 隐藏彩蛋入口胶囊按钮（全部照片正反面读完后自动点亮显现） */
-  .easter-egg-pill {
-    display: none;
+  /* 隐藏彩蛋入口胶囊按钮（严格隐藏，仅在全部照片正反面读完解锁后显现） */
+  .replay-letter-btn.easter-egg-pill {
+    display: none !important;
     border-color: rgba(248, 214, 148, 0.58) !important;
     background: linear-gradient(135deg, rgba(244, 198, 128, 0.22), rgba(236, 152, 188, 0.18)) !important;
     color: #fff2d6 !important;
     box-shadow: 0 0 18px rgba(246, 202, 134, 0.28);
     animation: easterPillGlow 2.8s ease-in-out infinite;
   }
-  .easter-egg-pill.unlocked {
-    display: inline-flex;
+  .replay-letter-btn.easter-egg-pill.unlocked {
+    display: inline-flex !important;
   }
   @keyframes easterPillGlow {
     0%, 100% { box-shadow: 0 0 14px rgba(246, 202, 134, 0.26); }
@@ -1303,6 +1371,7 @@
   }
 
   /* 专属星光登录密匣 */
+  body.auth-locked .purple-galaxy-bg,
   body.auth-locked .scene-photo-bg,
   body.auth-locked #webgl-canvas,
   body.auth-locked .vignette,
@@ -1783,9 +1852,14 @@
     </div>
   </div>
 
-  <!-- 树态高清实拍星河背景（含专属紫金星河在内的四大主题高清背景） -->
+  <!-- 紫金星河升级版流动动态星河背景（进入网站的首屏紫色星河舞台） -->
+  <div class="purple-galaxy-bg" id="purpleGalaxyBg" aria-hidden="true">
+    <div class="purple-aurora purple-aurora-a"></div>
+    <div class="purple-aurora purple-aurora-b"></div>
+    <canvas class="purple-galaxy-canvas" id="purpleGalaxyCanvas"></canvas>
+  </div>
+  <!-- 其余三大主题高清实拍背景 -->
   <div class="scene-photo-bg" id="scenePhotoBg" aria-hidden="true">
-    <img id="bgPhotoRoseGold"    data-src="./backgrounds/bg_roseGold.jpg?v=4"    alt="" />
     <img id="bgPhotoBlueEmerald" data-src="./backgrounds/bg_blueEmerald.jpg?v=3" alt="" />
     <img id="bgPhotoClassicGold" data-src="./backgrounds/bg_classicGold.jpg?v=3" alt="" />
     <img id="bgPhotoAuroraIce"   data-src="./backgrounds/bg_auroraIce.jpg?v=3"   alt="" />
@@ -1875,7 +1949,7 @@
         <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5L12 13l8.5-6.5" /></svg>
         <span>信件</span>
       </button>
-      <button class="replay-letter-btn easter-egg-pill" id="btnEasterEggLetter" type="button" title="重温星河隐藏彩蛋来信">
+      <button class="replay-letter-btn easter-egg-pill" id="btnEasterEggLetter" type="button" title="重温星河隐藏彩蛋来信" hidden>
         <svg viewBox="0 0 24 24"><path d="M12 3l2.2 6.2L20.5 11l-6.3 1.8L12 19l-2.2-6.2L3.5 11l6.3-1.8L12 3z" /></svg>
         <span>彩蛋信</span>
       </button>
@@ -2358,6 +2432,7 @@ const THEMES = {
 
 const STORAGE_KEY_CFG = 'christmas_tree_2026_config_v1';
 const STORAGE_KEY_NOTES = 'christmas_tree_2026_backnotes_v1';
+const STORAGE_KEY_DELETED = 'christmas_tree_2026_deleted_ids_v1';
 const STORAGE_KEY_WISHES = 'eternal_memories_wishes_v1';
 const STORAGE_KEY_PROGRESS = 'eternal_memories_read_progress_v1';
 const STORAGE_KEY_EASTER = 'eternal_memories_easter_unlocked_v1';
@@ -2373,9 +2448,18 @@ const savedBackNotes = (() => {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY_NOTES) || '{}'); }
   catch { return {}; }
 })();
+const deletedMemoryIds = new Set((() => {
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_KEY_DELETED) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+})());
 
 function persistBackNotes() {
   try { localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(savedBackNotes)); } catch {}
+}
+function persistDeletedMemoryIds() {
+  try { localStorage.setItem(STORAGE_KEY_DELETED, JSON.stringify(Array.from(deletedMemoryIds))); } catch {}
 }
 
 const config = {
@@ -2412,7 +2496,27 @@ const config = {
 if (!THEMES[config.theme]) config.theme = 'roseGold';
 
 function persistConfig() {
-  try { localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(config)); } catch {}
+  try {
+    const toSave = {
+      badge: config.badge,
+      titleLine1: config.titleLine1,
+      titleLine2: config.titleLine2,
+      subtitle: config.subtitle,
+      targetDate: config.targetDate,
+      theme: config.theme,
+      autoSpin: config.autoSpin,
+      snow: config.snow,
+      meteor: config.meteor,
+      autoFirework: config.autoFirework,
+      musicTrack: config.musicTrack,
+      showCodeRunner: config.showCodeRunner,
+      showIntroLetter: config.showIntroLetter,
+      letterTo: config.letterTo,
+      letterBody: config.letterBody,
+      letterFrom: config.letterFrom
+    };
+    localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(toSave));
+  } catch {}
 }
 
 /* ----------------------------------------------------------------------------
@@ -2821,15 +2925,288 @@ scene.add(bgStars);
 /* ----------------------------------------------------------------------------
  *  5.5 真实实拍极光/银河摄影背景联动 + 深空闪烁微星层
  * ---------------------------------------------------------------------------- */
+const purpleGalaxyBg = document.getElementById('purpleGalaxyBg');
+const purpleGalaxyCanvas = document.getElementById('purpleGalaxyCanvas');
 const scenePhotoBg = document.getElementById('scenePhotoBg');
 const galaxyPhotoBg = document.getElementById('galaxyPhotoBg');
 const bgVideoGalaxyDispersed = document.getElementById('bgVideoGalaxyDispersed');
 const themePhotoEls = {
-  roseGold:    document.getElementById('bgPhotoRoseGold'),
+  roseGold:    null, // 紫金星河采用升级版流动星河动态画布（#purpleGalaxyBg）
   blueEmerald: document.getElementById('bgPhotoBlueEmerald'),
   classicGold: document.getElementById('bgPhotoClassicGold'),
   auroraIce:   document.getElementById('bgPhotoAuroraIce')
 };
+
+/* ----------------------------------------------------------------------------
+ *  5.1 紫金星河升级版实时流动星河引擎（源自登录页星河并升级双重星云、璀璨星芒与流星）
+ * ---------------------------------------------------------------------------- */
+const purpleGalaxyEngine = (() => {
+  if (!purpleGalaxyCanvas) return { resize() {}, render() {} };
+  const ctx = purpleGalaxyCanvas.getContext('2d');
+  if (!ctx) return { resize() {}, render() {} };
+
+  let width = 0, height = 0, dpr = 1;
+  let deepStars = [], riverStars = [], dustStars = [], nebulaClouds = [], brightFlares = [], shootingStars = [];
+  let nextShootAt = performance.now() + 2200;
+
+  const gauss = () => ((Math.random() + Math.random() + Math.random()) / 3 - 0.5) * 2;
+
+  function galaxyPoint(t, spread, strand = 0) {
+    const xBase = width * (-0.14 + t * 1.28);
+    const wave = strand === 0
+      ? Math.sin(t * Math.PI * 1.85) * height * 0.068
+      : Math.cos(t * Math.PI * 1.6 + 0.5) * height * 0.055;
+    const yBase = height * (0.95 - t * 0.90) + wave;
+    const nx = -0.58, ny = -0.81;
+    return { x: xBase + nx * spread, y: yBase + ny * spread };
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    purpleGalaxyCanvas.width = Math.floor(width * dpr);
+    purpleGalaxyCanvas.height = Math.floor(height * dpr);
+    purpleGalaxyCanvas.style.width = width + 'px';
+    purpleGalaxyCanvas.style.height = height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const diag = Math.hypot(width, height);
+    const bandWidth = diag * 0.24;
+
+    const cloudPalette = [
+      'rgba(156, 98, 252, 0.15)',
+      'rgba(196, 114, 248, 0.13)',
+      'rgba(244, 152, 208, 0.11)',
+      'rgba(104, 146, 252, 0.11)',
+      'rgba(252, 212, 156, 0.09)',
+      'rgba(128, 86, 236, 0.13)'
+    ];
+    nebulaClouds = Array.from({ length: 24 }, (_, idx) => {
+      const t = (idx + 0.25 + Math.random() * 0.5) / 24;
+      const strand = idx % 3 === 0 ? 1 : 0;
+      return {
+        t,
+        strand,
+        spread: gauss() * bandWidth * 0.48,
+        r: diag * (0.085 + Math.random() * 0.115),
+        color: cloudPalette[idx % cloudPalette.length],
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.00032 + Math.random() * 0.00046
+      };
+    });
+
+    const starColors = ['#ffffff', '#f3e8ff', '#e4d4ff', '#ffd8eb', '#ffe4b5', '#cddfff'];
+    const deepCount = Math.min(220, Math.max(115, Math.floor((width * height) / 8200)));
+    deepStars = Array.from({ length: deepCount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 0.45 + Math.random() * 1.2,
+      baseA: 0.24 + Math.random() * 0.54,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.0009 + Math.random() * 0.0022,
+      color: starColors[Math.floor(Math.random() * starColors.length)]
+    }));
+
+    const riverCount = Math.min(540, Math.max(280, Math.floor(diag / 3.0)));
+    riverStars = Array.from({ length: riverCount }, () => {
+      const t = Math.random();
+      const strand = Math.random() < 0.32 ? 1 : 0;
+      const spread = gauss() * bandWidth;
+      const nearCore = Math.max(0, 1 - Math.abs(spread) / bandWidth);
+      return {
+        t,
+        strand,
+        spread,
+        drift: 0.000010 + Math.random() * 0.000022,
+        waveAmp: 2.5 + Math.random() * 9,
+        waveFreq: 0.00038 + Math.random() * 0.00068,
+        r: (0.45 + Math.random() * 1.45) * (0.74 + nearCore * 0.58),
+        baseA: (0.28 + Math.random() * 0.64) * (0.55 + nearCore * 0.52),
+        phase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.0011 + Math.random() * 0.0028,
+        color: starColors[Math.floor(Math.random() * starColors.length)],
+        glow: nearCore > 0.50 && Math.random() < 0.26
+      };
+    });
+
+    // 银河核心柔和香槟紫金微尘（增加丝绸般星云质感）
+    dustStars = Array.from({ length: 85 }, () => ({
+      t: Math.random(),
+      spread: gauss() * bandWidth * 0.42,
+      drift: 0.000007 + Math.random() * 0.000012,
+      r: 2.8 + Math.random() * 5.2,
+      alpha: 0.07 + Math.random() * 0.13,
+      phase: Math.random() * Math.PI * 2,
+      color: Math.random() < 0.45 ? 'rgba(255, 224, 178, 1)' : (Math.random() < 0.5 ? 'rgba(226, 178, 255, 1)' : 'rgba(255, 188, 224, 1)')
+    }));
+
+    brightFlares = Array.from({ length: 22 }, () => ({
+      t: 0.06 + Math.random() * 0.88,
+      spread: gauss() * bandWidth * 0.72,
+      size: 5.5 + Math.random() * 8.5,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.0012 + Math.random() * 0.0018,
+      color: Math.random() < 0.38 ? '#fff3d6' : (Math.random() < 0.5 ? '#ebd9ff' : '#ffd4ea')
+    }));
+  }
+
+  function drawFourPointStar(x, y, size, alpha, color) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, size * 2.0);
+    g.addColorStop(0, color);
+    g.addColorStop(0.32, 'rgba(228, 198, 255, 0.28)');
+    g.addColorStop(1, 'rgba(228, 198, 255, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, size * 2.0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.05;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - size, y);
+    ctx.lineTo(x + size, y);
+    ctx.moveTo(x, y - size);
+    ctx.lineTo(x, y + size);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(x, y, Math.max(1.1, size * 0.16), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function render(now) {
+    if (!width || !height) resize();
+    ctx.clearRect(0, 0, width, height);
+
+    // 1. 双股呼吸紫金星云雾带
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < nebulaClouds.length; i++) {
+      const c = nebulaClouds[i];
+      const pt = galaxyPoint(c.t, c.spread + Math.sin(now * c.speed + c.phase) * 16, c.strand);
+      const pulse = 0.84 + 0.16 * Math.sin(now * c.speed * 1.25 + c.phase);
+      const r = c.r * pulse;
+      const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r);
+      grad.addColorStop(0, c.color);
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 2. 深空背景繁星
+    for (let i = 0; i < deepStars.length; i++) {
+      const s = deepStars[i];
+      const tw = 0.50 + 0.50 * Math.sin(now * s.speed + s.phase);
+      ctx.globalAlpha = s.baseA * tw;
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3. 银河核心柔和微光星尘
+    for (let i = 0; i < dustStars.length; i++) {
+      const d = dustStars[i];
+      d.t += d.drift;
+      if (d.t > 1.06) d.t -= 1.12;
+      const pt = galaxyPoint(d.t, d.spread + Math.sin(now * 0.0005 + d.phase) * 10, 0);
+      const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, d.r);
+      grad.addColorStop(0, d.color);
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.globalAlpha = d.alpha * (0.7 + 0.3 * Math.sin(now * 0.0012 + d.phase));
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. 沿星河主河道缓缓流动的高密度星粒
+    for (let i = 0; i < riverStars.length; i++) {
+      const s = riverStars[i];
+      s.t += s.drift;
+      if (s.t > 1.06) s.t -= 1.12;
+      const wobble = Math.sin(now * s.waveFreq + s.phase) * s.waveAmp;
+      const pt = galaxyPoint(s.t, s.spread + wobble, s.strand);
+      if (pt.x < -14 || pt.x > width + 14 || pt.y < -14 || pt.y > height + 14) continue;
+
+      const tw = 0.46 + 0.54 * Math.sin(now * s.twinkleSpeed + s.phase);
+      const alpha = s.baseA * tw;
+      if (s.glow) {
+        const halo = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, s.r * 3.6);
+        halo.addColorStop(0, s.color);
+        halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.globalAlpha = alpha * 0.58;
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, s.r * 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 5. 璀璨十字星芒亮星
+    for (let i = 0; i < brightFlares.length; i++) {
+      const f = brightFlares[i];
+      const pt = galaxyPoint(f.t, f.spread, 0);
+      const tw = 0.44 + 0.56 * Math.sin(now * f.speed + f.phase);
+      drawFourPointStar(pt.x, pt.y, f.size * (0.80 + tw * 0.32), tw * 0.92, f.color);
+    }
+
+    // 6. 偶发紫金星河流星
+    if (now >= nextShootAt && shootingStars.length < 2) {
+      shootingStars.push({
+        x: width * (0.10 + Math.random() * 0.68),
+        y: height * (0.04 + Math.random() * 0.34),
+        vx: 8.8 + Math.random() * 4.8,
+        vy: 3.0 + Math.random() * 2.5,
+        life: 0,
+        maxLife: 38 + Math.random() * 20
+      });
+      nextShootAt = now + 3000 + Math.random() * 4400;
+    }
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+      const st = shootingStars[i];
+      st.life += 1;
+      st.x += st.vx;
+      st.y += st.vy;
+      const p = st.life / st.maxLife;
+      const alpha = Math.sin(p * Math.PI) * 0.90;
+      const tailX = st.x - st.vx * 9.5;
+      const tailY = st.y - st.vy * 9.5;
+      const lg = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
+      lg.addColorStop(0, `rgba(255, 250, 240, ${alpha})`);
+      lg.addColorStop(0.35, `rgba(232, 186, 255, ${alpha * 0.65})`);
+      lg.addColorStop(0.72, `rgba(248, 178, 214, ${alpha * 0.30})`);
+      lg.addColorStop(1, 'rgba(248, 178, 214, 0)');
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 1.75;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(st.x, st.y);
+      ctx.lineTo(tailX, tailY);
+      ctx.stroke();
+      if (st.life >= st.maxLife) shootingStars.splice(i, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  resize();
+  return { resize, render };
+})();
 
 // 2000 颗轻盈闪烁的真实深空繁星（与实拍夜空照片自然融合，散开时融入无垠星海）
 const MW_STAR_COUNT = 2000;
@@ -6400,18 +6777,19 @@ async function initMemories() {
 
   memories = [];
 
-  // 1. 先加载本地 memories.js 中配置的记忆
+  // 1. 先加载本地 memories.js 中配置的记忆（自动过滤已删除项，保留本地修改的配文/日期/背面寄语）
   configured.forEach((m, i) => {
     const isVid = m.type === 'video' || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(m.src);
     const id = 'file_' + i + '_' + m.src;
+    if (deletedMemoryIds.has(id)) return;
     const saved = savedBackNotes[id] || {};
     memories.push({
       id,
       src: m.src,
       type: isVid ? 'video' : 'image',
-      caption: saved.caption ?? m.caption ?? '',
-      date: saved.date ?? m.date ?? '',
-      backNote: (saved.backNote && saved.backNote.trim()) ? saved.backNote : (m.backNote || ''),
+      caption: saved.caption !== undefined ? saved.caption : (m.caption ?? ''),
+      date: saved.date !== undefined ? saved.date : (m.date ?? ''),
+      backNote: saved.backNote !== undefined ? saved.backNote : (m.backNote || ''),
       source: 'file'
     });
   });
@@ -6533,7 +6911,9 @@ function applyEasterEggContent() {
   setTxt('easterFromDisplay', cfg.from, true);
   setTxt('btnCloseEasterEgg', cfg.buttonText);
   if (btnEasterEggLetter) {
-    btnEasterEggLetter.classList.toggle('unlocked', Boolean(cfg.enabled && easterEggUnlocked));
+    const showPill = Boolean(cfg.enabled && easterEggUnlocked);
+    btnEasterEggLetter.hidden = !showPill;
+    btnEasterEggLetter.classList.toggle('unlocked', showPill);
   }
 }
 
@@ -6595,15 +6975,16 @@ function markMemoryViewed(mem, side) {
     easterEggUnlocked = true;
     easterEggPendingAutoOpen = true;
     try { localStorage.setItem(STORAGE_KEY_EASTER, '1'); } catch {}
-    if (btnEasterEggLetter) btnEasterEggLetter.classList.add('unlocked');
+    if (btnEasterEggLetter) {
+      btnEasterEggLetter.hidden = false;
+      btnEasterEggLetter.classList.add('unlocked');
+    }
     showToast(`✦ 全部 ${total} 份照片与背面寄语都已读完，收起相片将开启隐藏来信…`, 4200);
   }
 }
 
-// 开发者预览/重置彩蛋的控制台便捷工具
+// 开发者预览/重置彩蛋的控制台便捷工具（预览不写入永久解锁缓存，刷新即恢复隐藏）
 window.__PREVIEW_EASTER_EGG__ = () => {
-  easterEggUnlocked = true;
-  if (btnEasterEggLetter) btnEasterEggLetter.classList.add('unlocked');
   openEasterEggOverlay(true);
 };
 window.__RESET_EASTER_EGG__ = () => {
@@ -6614,7 +6995,10 @@ window.__RESET_EASTER_EGG__ = () => {
     localStorage.removeItem(STORAGE_KEY_PROGRESS);
     localStorage.removeItem(STORAGE_KEY_EASTER);
   } catch {}
-  if (btnEasterEggLetter) btnEasterEggLetter.classList.remove('unlocked');
+  if (btnEasterEggLetter) {
+    btnEasterEggLetter.hidden = true;
+    btnEasterEggLetter.classList.remove('unlocked');
+  }
   showToast('彩蛋阅读进度已重置');
 };
 
@@ -7823,12 +8207,14 @@ function applyTheme(themeKey) {
   silkRibbonMat.uniforms.uColor1.value.set(th.starCore);
   silkRibbonMat.uniforms.uColor2.value.set(th.starHalo);
   fireflyMat.uniforms.uColor.value.set(config.theme === 'auroraIce' ? '#a5f3fc' : '#ffe0a8');
-  // 切换对应主题背景（紫金星河隐藏实拍图容器回归纯净宇宙氛围；其余主题平滑交叉淡入淡出）
+  // 切换对应主题背景（紫金星河启用升级版流动星河画布；其余主题平滑交叉淡入淡出）
+  const isPurpleGalaxy = config.theme === 'roseGold';
   const hasPhotoForTheme = Boolean(themePhotoEls[config.theme]);
   Object.entries(themePhotoEls).forEach(([k, imgEl]) => {
     if (imgEl) imgEl.classList.toggle('active', k === config.theme);
   });
   if (!hasPhotoForTheme) scenePhotoBg.style.opacity = '0';
+  if (purpleGalaxyBg) purpleGalaxyBg.style.opacity = isPurpleGalaxy ? '1' : '0';
   // 丝绸粗带改为极其克制的微光点缀，突出参考图风格的分叉银雪松枝与暖金细灯带
   silkRibbonGroup.visible = false;
   buildGiftBoxes();
@@ -8197,6 +8583,10 @@ function updateCodeRunner(dt) {
 
 document.getElementById('drawerUploadBtn').addEventListener('click', () => fileInput.click());
 document.getElementById('drawerResetMemBtn').addEventListener('click', async () => {
+  deletedMemoryIds.clear();
+  persistDeletedMemoryIds();
+  Object.keys(savedBackNotes).forEach((k) => delete savedBackNotes[k]);
+  persistBackNotes();
   await dbClearMemories();
   await initMemories();
 if (document.fonts && document.fonts.ready) {
@@ -8211,7 +8601,7 @@ if (document.fonts && document.fonts.ready) {
     });
   }).catch(() => {});
 }
-  showToast('已恢复默认氛围卡片');
+  showToast('已恢复全部原始记忆卡片');
 });
 
 function renderMemoryListUI() {
@@ -8241,19 +8631,25 @@ function renderMemoryListUI() {
     inp.type = 'text';
     inp.value = mem.caption || '';
     inp.placeholder = '添加拍立得配文…';
-    inp.addEventListener('change', async () => {
-      mem.caption = inp.value.trim();
+    const saveCaptionEdit = async () => {
+      const nextCaption = inp.value.trim();
+      if (nextCaption === mem.caption) return;
+      mem.caption = nextCaption;
       const card = cardMeshes[idx];
       if (card) {
         const newTex = makePolaroidFrameTexture(mem.caption, mem.date);
         card.userData.frameMesh.material.map = newTex;
         card.userData.frameMesh.material.needsUpdate = true;
       }
+      savedBackNotes[mem.id] = { caption: mem.caption, date: mem.date || '', backNote: mem.backNote || '' };
+      persistBackNotes();
       if (mem.source === 'uploaded' && mem.blob) {
-        await dbPutMemory({ id: mem.id, type: mem.type, caption: mem.caption, date: mem.date, blob: mem.blob, createdAt: Date.now() });
+        await dbPutMemory({ id: mem.id, type: mem.type, caption: mem.caption, date: mem.date, backNote: mem.backNote || '', blob: mem.blob, createdAt: Date.now() });
       }
       if (activeCard && activeCard.userData.index === idx) updateInspectorBar();
-    });
+    };
+    inp.addEventListener('change', saveCaptionEdit);
+    inp.addEventListener('blur', saveCaptionEdit);
     info.appendChild(inp);
 
     const del = document.createElement('button');
@@ -8262,7 +8658,12 @@ function renderMemoryListUI() {
     del.title = '移除此记忆';
     del.textContent = '×';
     del.addEventListener('click', async () => {
-      if (mem.source === 'uploaded') await dbDeleteMemory(mem.id);
+      if (mem.source === 'uploaded') {
+        await dbDeleteMemory(mem.id);
+      } else if (mem.source === 'file') {
+        deletedMemoryIds.add(mem.id);
+        persistDeletedMemoryIds();
+      }
       memories.splice(idx, 1);
       if (memories.length === 0) {
         DEFAULT_MEMORIES_META.forEach((d, i) => memories.push({ id: 'default_' + i, type: 'image', caption: d.caption, date: d.date, art: d.art, source: 'default' }));
@@ -8300,6 +8701,14 @@ document.getElementById('optSavePng').addEventListener('click', () => {
     g.globalAlpha = 0.88;
     g.drawImage(bgVideoGalaxyDispersed, (out.width - dw) / 2, (out.height - dh) / 2, dw, dh);
     g.restore();
+  } else if (config.theme === 'roseGold' && purpleGalaxyCanvas) {
+    const pGrad = g.createLinearGradient(0, 0, out.width, out.height);
+    pGrad.addColorStop(0, '#03020d');
+    pGrad.addColorStop(0.45, '#0c0728');
+    pGrad.addColorStop(1, '#140932');
+    g.fillStyle = pGrad;
+    g.fillRect(0, 0, out.width, out.height);
+    g.drawImage(purpleGalaxyCanvas, 0, 0, out.width, out.height);
   } else {
     const activeBgImg = themePhotoEls[config.theme];
     if (activeBgImg && activeBgImg.complete && activeBgImg.naturalWidth) {
@@ -8563,10 +8972,16 @@ function animate() {
   bgStarMat.uniforms.uTime.value = elapsed;
   mwStarMat.uniforms.uTime.value = elapsed;
   ringShaderMat.uniforms.uTime.value = elapsed;
-  // 树态：紫金星河回归无图纯宇宙氛围，其余主题呈现自定义实拍图；散开态：平滑淡入动态银河视频背景！
+  // 树态：紫金星河呈现升级版流动星河画布，其余主题呈现高清实拍图；散开态：平滑淡入动态银河视频背景！
+  const isPurpleGalaxy = config.theme === 'roseGold';
   const hasThemePhoto = Boolean(themePhotoEls[config.theme]);
+  const purpleVis = isPurpleGalaxy ? Math.max(0.0, 1.0 - m * 1.15) : 0.0;
   const skyLandscapeVis = hasThemePhoto ? Math.max(0.0, 1.0 - m * 1.15) : 0.0;
   const deepGalaxyBgVis = THREE.MathUtils.smoothstep(m, 0.12, 0.92) * 0.94;
+  if (purpleGalaxyBg) {
+    purpleGalaxyBg.style.opacity = purpleVis.toFixed(3);
+    if (purpleVis > 0.01) purpleGalaxyEngine.render(performance.now());
+  }
   scenePhotoBg.style.opacity = skyLandscapeVis.toFixed(3);
   galaxyPhotoBg.style.opacity = deepGalaxyBgVis.toFixed(3);
   if (bgVideoGalaxyDispersed) {
@@ -8948,6 +9363,7 @@ function animate() {
 // 窗口自适应
 window.addEventListener('resize', () => {
   resizeWishVfxCanvas();
+  purpleGalaxyEngine.resize();
   const w = window.innerWidth;
   const h = window.innerHeight;
   const pr = getRenderPixelRatio();
@@ -8977,6 +9393,8 @@ window.addEventListener('resize', () => {
 applyTextConfig();
 applyEasterEggContent();
 applyTheme(config.theme);
+snowMat.uniforms.uOpacity.value = config.snow ? 0.85 : 0.0;
+crystalMat.uniforms.uOpacity.value = config.snow ? 0.78 : 0.0;
 codeRunnerHud.classList.toggle('hidden', !config.showCodeRunner);
 await initMemories();
 if (document.fonts && document.fonts.ready) {

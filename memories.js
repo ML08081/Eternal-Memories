@@ -24,16 +24,15 @@ window.CHRISTMAS_CONFIG = {
   },
 
   // 隐藏彩蛋信件配置（当访客看完所有照片及其背面寄语后自动触发）
-  // 之后想好信件内容，直接修改下面的 title / to / body / from 即可
   easterEggLetter: {
     enabled: true,
     kicker: "✦  HIDDEN LETTER · 星河彩蛋  ✦",
-    envelopeTo: "给看完所有星光的你",
-    envelopeHint: "所有照片与背面寄语都已被你读完 · 点击火漆拆开隐藏来信",
-    title: "A Secret Letter",
-    to: "致 看完所有回忆的你",
-    body: "当你翻看完挂在树上的每一张照片，\n也读完了藏在相片背面的每一句话，\n这封偷偷藏在星河深处的隐藏来信，终于向你展开。\n\n（这里的信件正文已为你预留好位置，\n之后想好内容后，打开 memories.js 中的 easterEggLetter 修改即可。）",
-    from: "2026.12.25 · 藏在星河尽头的彩蛋",
+    envelopeTo: "恭喜你，触发了彩蛋",
+    envelopeHint: "所有照片与背面寄语都已被你读完 · 点击火漆拆开彩蛋来信",
+    title: "Starlight",
+    to: "恭喜你，触发了彩蛋",
+    body: "选星河为题\n原因如下\n愿美好恒久，岁岁常欢\n愿你的征途是星辰大海\n也愿时刻勿忘，你璨若繁星",
+    from: "2026.12.25 · 星光记忆",
     buttonText: "✦ 珍藏这封信"
   }
 };

@@ -1930,7 +1930,6 @@
         <span class="line2" id="titleLine2">Christmas</span>
       </h1>
       <p class="subtitle" id="subtitleText">把今年的照片和视频，挂在光里</p>
-      <p class="hint-line">拖动旋转，滚轮缩放，点击星星许下心愿，点击卡片拿起看</p>
     </header>
 
     <!-- 右下角控制胶囊栏 -->
@@ -2225,7 +2224,7 @@ document.querySelectorAll('#scenePhotoBg img[data-src]').forEach((img) => {
 if (!window.CHRISTMAS_MEMORIES) {
   await new Promise((resolve) => {
     const s = document.createElement('script');
-    s.src = './memories.js?v=5';
+    s.src = './memories.js?v=6';
     s.onload = () => resolve();
     s.onerror = () => resolve();
     document.head.appendChild(s);
@@ -2376,12 +2375,12 @@ const config = {
   easterEggLetter: {
     enabled: fileCfg.easterEggLetter?.enabled ?? true,
     kicker: fileCfg.easterEggLetter?.kicker ?? '✦  HIDDEN LETTER · 星河彩蛋  ✦',
-    envelopeTo: fileCfg.easterEggLetter?.envelopeTo ?? '给看完所有星光的你',
-    envelopeHint: fileCfg.easterEggLetter?.envelopeHint ?? '所有照片与背面寄语都已被你读完 · 点击火漆拆开隐藏来信',
-    title: fileCfg.easterEggLetter?.title ?? 'A Secret Letter',
-    to: fileCfg.easterEggLetter?.to ?? '致 看完所有回忆的你',
-    body: fileCfg.easterEggLetter?.body ?? '当你翻看完挂在树上的每一张照片，\n也读完了藏在相片背面的每一句话，\n这封偷偷藏在星河深处的隐藏来信，终于向你展开。\n\n（后续只需在 memories.js 的 easterEggLetter 中填入你想写的内容即可。）',
-    from: fileCfg.easterEggLetter?.from ?? '2026.12.25 · 藏在星河尽头的彩蛋',
+    envelopeTo: fileCfg.easterEggLetter?.envelopeTo ?? '恭喜你，触发了彩蛋',
+    envelopeHint: fileCfg.easterEggLetter?.envelopeHint ?? '所有照片与背面寄语都已被你读完 · 点击火漆拆开彩蛋来信',
+    title: fileCfg.easterEggLetter?.title ?? 'Starlight',
+    to: fileCfg.easterEggLetter?.to ?? '恭喜你，触发了彩蛋',
+    body: fileCfg.easterEggLetter?.body ?? '选星河为题\n原因如下\n愿美好恒久，岁岁常欢\n愿你的征途是星辰大海\n也愿时刻勿忘，你璨若繁星',
+    from: fileCfg.easterEggLetter?.from ?? '2026.12.25 · 星光记忆',
     buttonText: fileCfg.easterEggLetter?.buttonText ?? '✦ 珍藏这封信'
   }
 };
@@ -6494,14 +6493,19 @@ function getReadProgressStats() {
 
 function applyEasterEggContent() {
   const cfg = config.easterEggLetter || {};
-  const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
+  const setTxt = (id, val, hideIfEmpty = false) => {
+    const el = document.getElementById(id);
+    if (!el || val === undefined) return;
+    el.textContent = val;
+    if (hideIfEmpty) el.style.display = val ? '' : 'none';
+  };
   setTxt('easterKicker', cfg.kicker);
   setTxt('easterEnvTo', cfg.envelopeTo);
   setTxt('easterEnvHint', cfg.envelopeHint);
-  setTxt('easterTitleDisplay', cfg.title);
-  setTxt('easterToDisplay', cfg.to);
+  setTxt('easterTitleDisplay', cfg.title, true);
+  setTxt('easterToDisplay', cfg.to, true);
   setTxt('easterBodyDisplay', cfg.body);
-  setTxt('easterFromDisplay', cfg.from);
+  setTxt('easterFromDisplay', cfg.from, true);
   setTxt('btnCloseEasterEgg', cfg.buttonText);
   if (btnEasterEggLetter) {
     btnEasterEggLetter.classList.toggle('unlocked', Boolean(cfg.enabled && easterEggUnlocked));

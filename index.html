@@ -133,14 +133,15 @@
     pointer-events: none !important;
   }
 
-  /* 开场圣诞来信动画层 */
+  /* 开场圣诞来信动画层（通透紫金星河暮色氛围，让背后漫天紫色星河与飘雪清晰闪耀） */
   .intro-overlay {
     position: fixed; inset: 0; z-index: 35;
     display: flex; align-items: center; justify-content: center;
     padding: 20px;
-    background: radial-gradient(circle at 50% 48%, rgba(18, 12, 28, 0.42), rgba(4, 4, 10, 0.72));
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    background:
+      radial-gradient(ellipse 64% 52% at 50% 48%, rgba(132, 68, 212, 0.14) 0%, rgba(28, 12, 58, 0.30) 56%, rgba(6, 3, 18, 0.56) 100%);
+    backdrop-filter: blur(1.2px);
+    -webkit-backdrop-filter: blur(1.2px);
     opacity: 1;
     transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
   }
@@ -180,8 +181,20 @@
     transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
     animation: envFloat 4.2s ease-in-out infinite;
   }
+  .envelope-wrap::after {
+    content: "";
+    position: absolute;
+    inset: -34px -44px;
+    border-radius: 50%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 50%, rgba(214, 146, 255, 0.28) 0%, rgba(244, 174, 210, 0.16) 42%, rgba(250, 212, 152, 0.08) 64%, transparent 78%);
+    filter: blur(22px);
+    animation: gentlePulse 4.6s ease-in-out infinite;
+  }
   .envelope-wrap:hover {
-    transform: translateY(-4px) scale(1.015);
+    transform: translateY(-4px) scale(1.018);
   }
   .intro-stage.opened .envelope-wrap {
     animation: none;
@@ -193,12 +206,14 @@
   .env-body {
     position: absolute; inset: 0;
     border-radius: 14px;
-    background: linear-gradient(145deg, #25192e 0%, #171222 55%, #1d1527 100%);
-    border: 1px solid rgba(248, 212, 178, 0.34);
+    background: linear-gradient(145deg, rgba(52, 28, 76, 0.94) 0%, rgba(28, 16, 48, 0.96) 52%, rgba(44, 22, 64, 0.94) 100%);
+    border: 1px solid rgba(250, 220, 192, 0.44);
     box-shadow:
-      0 22px 60px rgba(0, 0, 0, 0.62),
-      0 0 38px rgba(244, 162, 196, 0.16),
-      inset 0 0 28px rgba(255, 224, 200, 0.06);
+      0 26px 70px rgba(8, 3, 22, 0.68),
+      0 0 48px rgba(216, 148, 255, 0.26),
+      0 0 24px rgba(248, 186, 214, 0.18),
+      inset 0 1px 0 rgba(255, 242, 232, 0.22),
+      inset 0 0 32px rgba(248, 206, 234, 0.08);
     overflow: hidden;
   }
   .env-body::before {
@@ -1768,8 +1783,9 @@
     </div>
   </div>
 
-  <!-- 树态高清实拍背景（紫金星河采用纯星夜宇宙氛围不叠背景图，其余三大主题使用自定义高清实拍图） -->
+  <!-- 树态高清实拍星河背景（含专属紫金星河在内的四大主题高清背景） -->
   <div class="scene-photo-bg" id="scenePhotoBg" aria-hidden="true">
+    <img id="bgPhotoRoseGold"    data-src="./backgrounds/bg_roseGold.jpg?v=4"    alt="" />
     <img id="bgPhotoBlueEmerald" data-src="./backgrounds/bg_blueEmerald.jpg?v=3" alt="" />
     <img id="bgPhotoClassicGold" data-src="./backgrounds/bg_classicGold.jpg?v=3" alt="" />
     <img id="bgPhotoAuroraIce"   data-src="./backgrounds/bg_auroraIce.jpg?v=3"   alt="" />
@@ -2232,7 +2248,7 @@ document.querySelectorAll('#scenePhotoBg img[data-src]').forEach((img) => {
 if (!window.CHRISTMAS_MEMORIES) {
   await new Promise((resolve) => {
     const s = document.createElement('script');
-    s.src = './memories.js?v=6';
+    s.src = './memories.js?v=7';
     s.onload = () => resolve();
     s.onerror = () => resolve();
     document.head.appendChild(s);
@@ -2368,7 +2384,8 @@ const config = {
   titleLine2: savedCfg.titleLine2 ?? fileCfg.titleLine2 ?? 'Christmas',
   subtitle: savedCfg.subtitle ?? fileCfg.subtitle ?? '把今年的照片和视频，挂在光里',
   targetDate: savedCfg.targetDate ?? fileCfg.targetDate ?? '2026-12-25',
-  theme: savedCfg.theme ?? fileCfg.theme ?? 'roseGold',
+  // 每次进入网站默认首屏固定为紫色星河主题（紫金星河 roseGold），进入后仍可自由切换其余主题
+  theme: fileCfg.theme || 'roseGold',
   autoSpin: savedCfg.autoSpin ?? true,
   snow: savedCfg.snow ?? true,
   meteor: savedCfg.meteor ?? true,
@@ -2808,7 +2825,7 @@ const scenePhotoBg = document.getElementById('scenePhotoBg');
 const galaxyPhotoBg = document.getElementById('galaxyPhotoBg');
 const bgVideoGalaxyDispersed = document.getElementById('bgVideoGalaxyDispersed');
 const themePhotoEls = {
-  roseGold:    null, // 紫金星河回归无图片纯宇宙星河光晕氛围，更通透和谐
+  roseGold:    document.getElementById('bgPhotoRoseGold'),
   blueEmerald: document.getElementById('bgPhotoBlueEmerald'),
   classicGold: document.getElementById('bgPhotoClassicGold'),
   auroraIce:   document.getElementById('bgPhotoAuroraIce')

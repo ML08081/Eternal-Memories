@@ -9,7 +9,7 @@ window.CHRISTMAS_CONFIG = {
   titleLine2: "Christmas",
   subtitle: "把今年的照片和视频，挂在光里",
   targetDate: "2026-12-25",
-  theme: "blueEmerald",
+  theme: "roseGold",
   showCodeRunner: true,
   showIntroLetter: true,
   letterTo: "致 特别的你",

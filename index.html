@@ -12,7 +12,8 @@
 <title>Eternal Memories · 星光记忆</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500;1,600&family=Great+Vibes&family=Noto+Serif+SC:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500;1,600&family=Great+Vibes&family=Noto+Serif+SC:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500;1,600&family=Great+Vibes&family=Noto+Serif+SC:wght@300;400;500;600&display=swap" rel="stylesheet" /></noscript>
 <style>
   :root {
     --glass-bg: rgba(10, 11, 20, 0.52);
@@ -2315,14 +2316,18 @@ if (window.__ETERNAL_AUTH_READY__) {
   await window.__ETERNAL_AUTH_READY__;
 }
 
-// 解锁后按需加载主题高清背景与本地记忆配置
-document.querySelectorAll('#scenePhotoBg img[data-src]').forEach((img) => {
-  img.src = img.dataset.src;
-});
-if (!window.CHRISTMAS_MEMORIES) {
+// 解锁后立即预热背景音乐缓冲，并并行加载本地记忆配置与本地打包的 Three.js（零外链 CDN 卡死风险）
+const initAudioEl = document.getElementById('customAudioEl');
+if (initAudioEl) {
+  initAudioEl.preload = 'auto';
+  try { initAudioEl.load(); } catch {}
+}
+
+async function loadMemoriesConfig() {
+  if (window.CHRISTMAS_MEMORIES) return;
   await new Promise((resolve) => {
     const s = document.createElement('script');
-    s.src = './memories.js?v=8';
+    s.src = './memories.js?v=9';
     s.onload = () => resolve();
     s.onerror = () => resolve();
     document.head.appendChild(s);
@@ -2334,23 +2339,31 @@ if (btnLockSite && typeof window.__ETERNAL_LOCK_SITE__ === 'function') {
   btnLockSite.addEventListener('click', () => window.__ETERNAL_LOCK_SITE__());
 }
 
+async function importWithTimeout(url, timeoutMs = 6000) {
+  return await Promise.race([
+    import(url),
+    new Promise((_, reject) => setTimeout(() => reject(new Error('Import timeout: ' + url)), timeoutMs))
+  ]);
+}
+
 async function loadThree() {
   const urls = [
-    'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
-    'https://unpkg.com/three@0.160.0/build/three.module.js',
+    './vendor/three.module.min.js',
+    'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js',
+    'https://unpkg.com/three@0.160.0/build/three.module.min.js',
     'https://esm.sh/three@0.160.0'
   ];
   for (const url of urls) {
     try {
-      return await import(url);
+      return await importWithTimeout(url, url.startsWith('./') ? 15000 : 5000);
     } catch (err) {
-      console.warn('Three.js CDN 尝试失败:', url, err);
+      console.warn('Three.js 加载回退:', url, err);
     }
   }
   throw new Error('Three.js 加载失败，请检查网络连接');
 }
 
-const THREE = await loadThree();
+const [THREE] = await Promise.all([loadThree(), loadMemoriesConfig()]);
 
 /* ----------------------------------------------------------------------------
  *  1. 主题配色与持久化状态
@@ -6589,7 +6602,107 @@ function makeSoftCardHaloTexture() {
 }
 const softCardHaloTex = makeSoftCardHaloTexture();
 
+function makePhotoLoadingTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 160;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 160, 160);
+  grad.addColorStop(0, '#171128');
+  grad.addColorStop(0.5, '#251a3e');
+  grad.addColorStop(1, '#120d22');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 160, 160);
+  g.fillStyle = 'rgba(255, 232, 198, 0.58)';
+  g.font = '24px Georgia, serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('✦', 80, 74);
+  g.fillStyle = 'rgba(235, 224, 248, 0.45)';
+  g.font = '11px "PingFang SC", sans-serif';
+  g.fillText('星光加载中…', 80, 102);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const sharedLoadingPhotoTex = makePhotoLoadingTexture();
+
+// 限并发（最多 4 张并行）+ 自动重试（最多 3 次指数退避）图片加载队列，彻底避免 GitHub Pages 并发拥塞丢图
+let photoQueueEpoch = 0;
+const photoLoadQueue = [];
+let photoLoadingActive = 0;
+const PHOTO_MAX_CONCURRENCY = 4;
+
+function pumpPhotoLoadQueue() {
+  while (photoLoadingActive < PHOTO_MAX_CONCURRENCY && photoLoadQueue.length > 0) {
+    const task = photoLoadQueue.shift();
+    if (!task || task.epoch !== photoQueueEpoch || task.done) continue;
+    photoLoadingActive++;
+    runPhotoLoadTask(task);
+  }
+}
+
+function runPhotoLoadTask(task) {
+  if (task.epoch !== photoQueueEpoch || task.done) {
+    photoLoadingActive = Math.max(0, photoLoadingActive - 1);
+    pumpPhotoLoadQueue();
+    return;
+  }
+  const img = new Image();
+  const isExternal = /^https?:\/\//i.test(task.src) && !task.src.startsWith(window.location.origin);
+  if (isExternal) img.crossOrigin = 'anonymous';
+  img.decoding = 'async';
+
+  const finishSlot = () => {
+    photoLoadingActive = Math.max(0, photoLoadingActive - 1);
+    pumpPhotoLoadQueue();
+  };
+
+  img.onload = () => {
+    if (task.epoch === photoQueueEpoch && !task.done) {
+      task.done = true;
+      task.photoMat.map = createCroppedImageTexture(img);
+      task.photoMat.needsUpdate = true;
+    }
+    finishSlot();
+  };
+
+  img.onerror = () => {
+    finishSlot();
+    if (task.epoch !== photoQueueEpoch || task.done) return;
+    task.attempt = (task.attempt || 0) + 1;
+    if (task.attempt <= 3) {
+      const delay = task.attempt * 900;
+      setTimeout(() => {
+        if (task.epoch !== photoQueueEpoch || task.done) return;
+        photoLoadQueue.push(task);
+        pumpPhotoLoadQueue();
+      }, delay);
+    } else {
+      task.done = true;
+      const fallback = drawDefaultArtCanvas(DEFAULT_MEMORIES_META[task.idx % DEFAULT_MEMORIES_META.length].art);
+      const tex = new THREE.CanvasTexture(fallback);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      task.photoMat.map = tex;
+      task.photoMat.needsUpdate = true;
+    }
+  };
+
+  const sep = task.src.includes('?') ? '&' : '?';
+  img.src = task.attempt ? `${task.src}${sep}r=${task.attempt}` : task.src;
+}
+
+function enqueuePhotoLoad(src, photoMat, idx, highPriority = false) {
+  const task = { src, photoMat, idx, epoch: photoQueueEpoch, attempt: 0, done: false };
+  if (highPriority) photoLoadQueue.unshift(task);
+  else photoLoadQueue.push(task);
+  pumpPhotoLoadQueue();
+  return task;
+}
+
 function buildPolaroidCards() {
+  photoQueueEpoch++;
+  photoLoadQueue.length = 0;
+  photoLoadingActive = 0;
   // 清理旧卡片和旧视频
   activeCard = null;
   hoveredCard = null;
@@ -6651,8 +6764,8 @@ function buildPolaroidCards() {
     backMesh.userData.cardGroup = group;
     group.add(backMesh);
 
-    // 内嵌照片或视频画面
-    const photoMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+    // 内嵌照片或视频画面（加载期间展示柔和星光占位，不闪黑框）
+    const photoMat = new THREE.MeshBasicMaterial({ color: '#ffffff', map: sharedLoadingPhotoTex });
     const photoMesh = new THREE.Mesh(photoGeo, photoMat);
     photoMesh.position.set(0, 0.108, 0.005);
     photoMesh.userData.cardGroup = group;
@@ -6666,6 +6779,7 @@ function buildPolaroidCards() {
     clipMesh.position.set(0, cardH / 2 + 0.01, 0.008);
     group.add(clipMesh);
 
+    let photoLoadTask = null;
     if (mem.source === 'default') {
       const artCanvas = drawDefaultArtCanvas(mem.art);
       const tex = new THREE.CanvasTexture(artCanvas);
@@ -6679,14 +6793,14 @@ function buildPolaroidCards() {
       v.muted = true;
       v.loop = true;
       v.playsInline = true;
-      v.crossOrigin = 'anonymous';
-      v.autoplay = true;
-      v.play().catch(() => {});
+      v.preload = 'metadata';
+      const isExternalVid = /^https?:\/\//i.test(mem.src) && !mem.src.startsWith(window.location.origin);
+      if (isExternalVid) v.crossOrigin = 'anonymous';
       videoElements.push(v);
       const vTex = new THREE.VideoTexture(v);
       vTex.colorSpace = THREE.SRGBColorSpace;
       vTex.wrapS = vTex.wrapT = THREE.ClampToEdgeWrapping;
-      // 视频元数据加载后自动居中裁切为 1:1，确保竖屏/横屏视频在拍立得框内不变形
+      // 视频元数据与首帧就绪后再绑定纹理，并自动居中裁切为 1:1
       v.addEventListener('loadedmetadata', () => {
         if (v.videoWidth && v.videoHeight) {
           const aspect = v.videoWidth / v.videoHeight;
@@ -6700,24 +6814,14 @@ function buildPolaroidCards() {
           vTex.needsUpdate = true;
         }
       });
-      photoMat.map = vTex;
-      photoMat.needsUpdate = true;
+      v.addEventListener('loadeddata', () => {
+        photoMat.map = vTex;
+        photoMat.needsUpdate = true;
+        v.play().catch(() => {});
+      }, { once: true });
       group.userData.videoEl = v;
     } else {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        photoMat.map = createCroppedImageTexture(img);
-        photoMat.needsUpdate = true;
-      };
-      img.onerror = () => {
-        const fallback = drawDefaultArtCanvas(DEFAULT_MEMORIES_META[idx % DEFAULT_MEMORIES_META.length].art);
-        const tex = new THREE.CanvasTexture(fallback);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        photoMat.map = tex;
-        photoMat.needsUpdate = true;
-      };
-      img.src = mem.src;
+      photoLoadTask = enqueuePhotoLoad(mem.src, photoMat, idx, false);
     }
 
     // 树形态坐标：纯斐波那契黄金角分布，22 张真实拍立得也能均匀错落嵌在松枝间不重叠
@@ -6764,6 +6868,8 @@ function buildPolaroidCards() {
       galaxyQuat,
       frameMesh,
       backMesh,
+      photoMat,
+      photoLoadTask,
       glowMat,
       bobPhase: idx * 1.17,
       baseTreeScale: n > 14 ? 0.56 : 0.72,
@@ -7043,7 +7149,21 @@ function pickUpCard(card) {
   activeCardFlipped = false;
   closeNoteEditor();
   markMemoryViewed(card.userData.memory, 'front');
+  if (card.userData.photoLoadTask && !card.userData.photoLoadTask.done) {
+    // 若用户提前点开尚未排队加载完的照片，立即插队优先加载
+    const t = card.userData.photoLoadTask;
+    const qIdx = photoLoadQueue.indexOf(t);
+    if (qIdx > 0) {
+      photoLoadQueue.splice(qIdx, 1);
+      photoLoadQueue.unshift(t);
+      pumpPhotoLoadQueue();
+    }
+  }
   if (card.userData.videoEl) {
+    if (card.userData.videoEl.preload !== 'auto') {
+      card.userData.videoEl.preload = 'auto';
+      try { card.userData.videoEl.load(); } catch {}
+    }
     card.userData.videoEl.play().catch(() => {});
   }
   playChime(659.25);
@@ -7303,50 +7423,145 @@ function updateMusicMenuUI() {
 }
 
 let bgmFadeRaf = null;
+let audioPlayInFlight = false;
+let audioRetryCount = 0;
+let pendingFadeIn = false;
+let usingSynthFallback = false;
+
 function fadeInBgmVolume() {
   if (bgmFadeRaf) cancelAnimationFrame(bgmFadeRaf);
-  customAudioEl.volume = 0.02;
+  customAudioEl.volume = 0.04;
   const startT = performance.now();
   const step = (now) => {
-    if (!audioPlaying) return;
+    if (!audioPlaying || usingSynthFallback) return;
     const p = Math.min(1, (now - startT) / 1100);
-    customAudioEl.volume = Math.max(0.02, targetBgmVolume * p);
+    customAudioEl.volume = Math.max(0.04, targetBgmVolume * p);
     if (p < 1) bgmFadeRaf = requestAnimationFrame(step);
   };
   bgmFadeRaf = requestAnimationFrame(step);
 }
 
-function startMusicPlayback(fadeIn = false) {
+function detachBgmUnlockListeners() {
+  window.removeEventListener('pointerdown', unlockDefaultBgmOnce, true);
+  window.removeEventListener('click', unlockDefaultBgmOnce, true);
+  window.removeEventListener('touchend', unlockDefaultBgmOnce, true);
+  window.removeEventListener('keydown', unlockDefaultBgmOnce, true);
+}
+
+function startSynthFallbackPlayback() {
+  if (!ensureAudioCtx()) return;
+  usingSynthFallback = true;
+  audioPlaying = true;
+  stopSynthMelody();
+  scheduleMusicBox();
+  updateMusicMenuUI();
+  detachBgmUnlockListeners();
+  showToast('网络波动，已为你切换至内置圣诞八音盒 ♪', 3200);
+}
+
+customAudioEl.addEventListener('playing', () => {
+  usingSynthFallback = false;
+  audioPlaying = true;
+  audioPlayInFlight = false;
+  audioRetryCount = 0;
+  detachBgmUnlockListeners();
+  if (pendingFadeIn) {
+    pendingFadeIn = false;
+    fadeInBgmVolume();
+  } else {
+    customAudioEl.volume = targetBgmVolume;
+  }
+  updateMusicMenuUI();
+});
+
+customAudioEl.addEventListener('pause', () => {
+  if (!usingSynthFallback && !audioPlayInFlight) {
+    audioPlaying = false;
+    updateMusicMenuUI();
+  }
+});
+
+customAudioEl.addEventListener('waiting', () => {
+  if (!userPausedMusic && !usingSynthFallback) {
+    labelAudio.textContent = '缓冲中…';
+  }
+});
+
+customAudioEl.addEventListener('error', () => {
+  audioPlayInFlight = false;
+  if (userPausedMusic || currentTrackKey === 'custom') return;
+  if (audioRetryCount < 2) {
+    audioRetryCount++;
+    setTimeout(() => {
+      if (userPausedMusic || audioPlaying) return;
+      customAudioEl.src = `${DEFAULT_BGM_SRC}?r=${audioRetryCount}`;
+      customAudioEl.preload = 'auto';
+      customAudioEl.load();
+      startMusicPlayback(false);
+    }, audioRetryCount * 1000);
+  } else {
+    startSynthFallbackPlayback();
+  }
+});
+
+function startMusicPlayback(fadeIn = false, isUserGesture = false) {
   ensureAudioCtx();
   stopSynthMelody();
+  usingSynthFallback = false;
   userPausedMusic = false;
-  const srcTarget = (currentTrackKey === 'custom' && customUploadedUrl) ? customUploadedUrl : DEFAULT_BGM_SRC;
-  if (!customAudioEl.src || !customAudioEl.src.endsWith(srcTarget.replace(/^\.\//, ''))) {
-    if (currentTrackKey !== 'custom' || !customAudioEl.src.startsWith('blob:')) {
-      customAudioEl.src = srcTarget;
-    }
+
+  if (audioPlaying && !customAudioEl.paused) {
+    updateMusicMenuUI();
+    return;
   }
+  if (audioPlayInFlight && !isUserGesture) return;
+
+  const srcTarget = (currentTrackKey === 'custom' && customUploadedUrl) ? customUploadedUrl : DEFAULT_BGM_SRC;
+  const currentAttrSrc = customAudioEl.getAttribute('src') || '';
+  if (!customAudioEl.src || (currentTrackKey === 'santa' && !currentAttrSrc.includes('santa-tell-me.mp3'))) {
+    customAudioEl.src = srcTarget;
+  } else if (currentTrackKey === 'custom' && customUploadedUrl && customAudioEl.src !== customUploadedUrl) {
+    customAudioEl.src = customUploadedUrl;
+  }
+  customAudioEl.preload = 'auto';
+  pendingFadeIn = Boolean(fadeIn);
+  if (!fadeIn) customAudioEl.volume = targetBgmVolume;
+
+  audioPlayInFlight = true;
+  if (isUserGesture) labelAudio.textContent = '缓冲中…';
+
   const playPromise = customAudioEl.play();
   if (playPromise && typeof playPromise.then === 'function') {
     playPromise.then(() => {
+      audioPlayInFlight = false;
       audioPlaying = true;
-      if (fadeIn) fadeInBgmVolume();
-      else customAudioEl.volume = targetBgmVolume;
+      detachBgmUnlockListeners();
       updateMusicMenuUI();
-    }).catch(() => {
-      // 若浏览器策略拦截了首次无交互自动播放，等待用户第一次点击（如拆开信封）即刻丝滑淡入！
+    }).catch((err) => {
+      audioPlayInFlight = false;
+      if (err && err.name === 'AbortError') return;
+      if (isUserGesture && err && (err.name === 'NotSupportedError' || customAudioEl.error)) {
+        startSynthFallbackPlayback();
+        return;
+      }
+      // 自动播放受浏览器策略限制时保持监听，等待下一次真实点击/触摸再播放
       audioPlaying = false;
       updateMusicMenuUI();
     });
   } else {
+    audioPlayInFlight = false;
     audioPlaying = true;
+    detachBgmUnlockListeners();
     updateMusicMenuUI();
   }
 }
 
 function stopMusicPlayback() {
   audioPlaying = false;
+  audioPlayInFlight = false;
+  usingSynthFallback = false;
   userPausedMusic = true;
+  if (bgmFadeRaf) cancelAnimationFrame(bgmFadeRaf);
   stopSynthMelody();
   customAudioEl.pause();
   updateMusicMenuUI();
@@ -7354,13 +7569,14 @@ function stopMusicPlayback() {
 
 function selectMusicTrack(key, autoPlay = true) {
   currentTrackKey = String(key);
+  audioRetryCount = 0;
   if (currentTrackKey === 'santa') {
     customAudioEl.src = DEFAULT_BGM_SRC;
   } else if (currentTrackKey === 'custom' && customUploadedUrl) {
     customAudioEl.src = customUploadedUrl;
   }
   if (autoPlay || audioPlaying) {
-    startMusicPlayback(false);
+    startMusicPlayback(false, true);
     const title = currentTrackKey === 'custom'
       ? customTrackName.textContent
       : '♪ Ariana Grande - Santa Tell Me';
@@ -7372,7 +7588,7 @@ function selectMusicTrack(key, autoPlay = true) {
 
 function toggleAudio() {
   if (audioPlaying) stopMusicPlayback();
-  else startMusicPlayback(false);
+  else startMusicPlayback(false, true);
 }
 
 btnMusicPlayToggle.addEventListener('click', toggleAudio);
@@ -7399,17 +7615,19 @@ audioFileInput.addEventListener('change', (e) => {
   audioFileInput.value = '';
 });
 
-// 默认自动播放 Ariana Grande - Santa Tell Me（如被浏览器自动播放策略拦截，则在首次交互如点击信封瞬间自动丝滑淡入）
+// 保持手势解锁监听直到音乐真正播放成功（兼容 iOS Safari / 微信 / 桌面浏览器）
 function unlockDefaultBgmOnce() {
-  if (!audioPlaying && !userPausedMusic) {
-    startMusicPlayback(true);
+  if (audioPlaying || userPausedMusic) {
+    detachBgmUnlockListeners();
+    return;
   }
-  window.removeEventListener('pointerdown', unlockDefaultBgmOnce, true);
-  window.removeEventListener('keydown', unlockDefaultBgmOnce, true);
+  startMusicPlayback(true, true);
 }
 window.addEventListener('pointerdown', unlockDefaultBgmOnce, true);
+window.addEventListener('click', unlockDefaultBgmOnce, true);
+window.addEventListener('touchend', unlockDefaultBgmOnce, true);
 window.addEventListener('keydown', unlockDefaultBgmOnce, true);
-startMusicPlayback(false);
+startMusicPlayback(false, false);
 updateMusicMenuUI();
 
 /* ----------------------------------------------------------------------------
@@ -7781,7 +7999,7 @@ btnAudio.addEventListener('click', (e) => {
   saveMenu.classList.remove('show');
   const opening = !musicMenu.classList.contains('show');
   musicMenu.classList.toggle('show', opening);
-  if (opening && !audioPlaying) startMusicPlayback();
+  if (opening && !audioPlaying) startMusicPlayback(false, true);
 });
 
 btnSettings.addEventListener('click', () => {
@@ -8240,9 +8458,13 @@ function applyTheme(themeKey) {
   silkRibbonMat.uniforms.uColor1.value.set(th.starCore);
   silkRibbonMat.uniforms.uColor2.value.set(th.starHalo);
   fireflyMat.uniforms.uColor.value.set(config.theme === 'auroraIce' ? '#a5f3fc' : '#ffe0a8');
-  // 切换对应主题背景（紫金星河启用升级版流动星河画布；其余主题平滑交叉淡入淡出）
+  // 切换对应主题背景（紫金星河启用升级版流动星河画布；其余主题按需懒加载高清背景图，不抢占首屏带宽）
   const isPurpleGalaxy = config.theme === 'roseGold';
-  const hasPhotoForTheme = Boolean(themePhotoEls[config.theme]);
+  const activeImgEl = themePhotoEls[config.theme];
+  if (activeImgEl && !activeImgEl.getAttribute('src') && activeImgEl.dataset.src) {
+    activeImgEl.src = activeImgEl.dataset.src;
+  }
+  const hasPhotoForTheme = Boolean(activeImgEl);
   Object.entries(themePhotoEls).forEach(([k, imgEl]) => {
     if (imgEl) imgEl.classList.toggle('active', k === config.theme);
   });
@@ -8318,6 +8540,7 @@ function openIntroLetterOverlay(hideTreeForSummon = true) {
 function dismissIntroAndLightTree() {
   introOverlay.classList.add('hidden');
   if (ensureAudioCtx()) playChime(587.33);
+  if (!audioPlaying && !userPausedMusic) startMusicPlayback(true, true);
   // 启动「圣诞星三连跳跃 → 落定正中心 → 从顶到底逐层幻化圣诞树」演出
   startTreeSummonSequence();
 }
@@ -8326,6 +8549,7 @@ envelopeWrap.addEventListener('click', () => {
   if (introOpened) return;
   introOpened = true;
   if (ensureAudioCtx()) playChime(587.33);
+  if (!audioPlaying && !userPausedMusic) startMusicPlayback(true, true);
   introStage.classList.add('opening');
   setTimeout(() => {
     introStage.classList.add('opened');
@@ -8902,8 +9126,23 @@ const tmpRestQuat = new THREE.Quaternion();
 const tmpTargetQuat = new THREE.Quaternion();
 const tmpInvGroupQuat = new THREE.Quaternion();
 
+// 切出标签页暂停时钟避免恢复时时间跳变，并守护 WebGL 上下文防卡死
+let pageHidden = false;
+document.addEventListener('visibilitychange', () => {
+  pageHidden = document.hidden;
+  if (!pageHidden) clock.getDelta();
+});
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  showToast('正在恢复 3D 画面渲染…', 2400);
+});
+canvas.addEventListener('webglcontextrestored', () => {
+  applyTheme(config.theme);
+});
+
 function animate() {
   requestAnimationFrame(animate);
+  if (pageHidden) return;
   const dt = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
 

@@ -358,6 +358,103 @@
   }
   .letter-start-btn:active { transform: translateY(0) scale(0.98); }
 
+  /* 愿望被流星带走特效画布 */
+  .wish-vfx-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 28;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* 隐藏彩蛋入口胶囊按钮（全部照片正反面读完后自动点亮显现） */
+  .easter-egg-pill {
+    display: none;
+    border-color: rgba(248, 214, 148, 0.58) !important;
+    background: linear-gradient(135deg, rgba(244, 198, 128, 0.22), rgba(236, 152, 188, 0.18)) !important;
+    color: #fff2d6 !important;
+    box-shadow: 0 0 18px rgba(246, 202, 134, 0.28);
+    animation: easterPillGlow 2.8s ease-in-out infinite;
+  }
+  .easter-egg-pill.unlocked {
+    display: inline-flex;
+  }
+  @keyframes easterPillGlow {
+    0%, 100% { box-shadow: 0 0 14px rgba(246, 202, 134, 0.26); }
+    50% { box-shadow: 0 0 26px rgba(248, 212, 146, 0.56); }
+  }
+
+  /* 隐藏彩蛋信件弹窗（金色星河封缄，支持长信平滑滚动） */
+  .easter-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 42;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 45%, rgba(36, 24, 52, 0.58), rgba(4, 4, 12, 0.84));
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+  }
+  .easter-overlay.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .easter-overlay .env-body {
+    background: linear-gradient(145deg, #2d2138 0%, #191429 52%, #291c34 100%);
+    border-color: rgba(250, 220, 156, 0.52);
+    box-shadow:
+      0 24px 70px rgba(0, 0, 0, 0.68),
+      0 0 48px rgba(248, 212, 144, 0.24),
+      inset 0 0 32px rgba(255, 232, 186, 0.08);
+  }
+  .easter-overlay .wax-seal {
+    background: radial-gradient(circle at 34% 30%, #fff4d2 0%, #e7b86a 46%, #a8722e 100%);
+    border-color: rgba(255, 248, 224, 0.88);
+    box-shadow:
+      0 6px 24px rgba(0, 0, 0, 0.48),
+      0 0 28px rgba(248, 212, 134, 0.62),
+      inset 0 2px 6px rgba(255, 255, 255, 0.62);
+    color: #fffdf5;
+  }
+  .easter-overlay .letter-card {
+    width: min(470px, 92vw);
+    max-height: 84vh;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 30px 26px;
+    background: linear-gradient(168deg, rgba(255, 251, 244, 0.98) 0%, rgba(248, 240, 226, 0.97) 100%);
+    border-color: rgba(252, 232, 188, 0.92);
+    box-shadow:
+      0 30px 90px rgba(0, 0, 0, 0.68),
+      0 0 60px rgba(248, 212, 146, 0.34);
+  }
+  .easter-overlay .letter-card::before {
+    border-color: rgba(206, 166, 98, 0.34);
+  }
+  .easter-overlay .letter-ornament {
+    color: #b0823c;
+  }
+  .easter-overlay .letter-body {
+    overflow-y: auto;
+    max-height: 46vh;
+    padding: 4px 10px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(186, 146, 86, 0.36) transparent;
+  }
+  .easter-overlay .letter-start-btn {
+    align-self: center;
+    background: linear-gradient(135deg, #3c293a 0%, #7d5434 52%, #c9944c 100%);
+    box-shadow: 0 10px 28px rgba(138, 92, 42, 0.38), 0 0 22px rgba(248, 214, 146, 0.32);
+  }
+
   @keyframes envFloat {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-7px); }
@@ -1674,6 +1771,7 @@
     <video id="bgVideoGalaxyDispersed" class="active" src="./backgrounds/bg_galaxyDispersed.mp4" loop muted playsinline preload="none"></video>
   </div>
   <canvas id="webgl-canvas"></canvas>
+  <canvas id="wishVfxCanvas" class="wish-vfx-canvas" aria-hidden="true"></canvas>
   <div class="vignette"></div>
 
   <!-- 开场圣诞来信启动动画 -->
@@ -1711,6 +1809,37 @@
     </div>
   </div>
 
+  <!-- 隐藏彩蛋来信（看完所有照片与背面文字后自动解锁） -->
+  <div class="easter-overlay" id="easterEggOverlay" role="dialog" aria-modal="true" aria-label="隐藏彩蛋来信">
+    <div class="intro-stage" id="easterEggStage">
+      <div class="intro-kicker" id="easterKicker">✦ &nbsp; HIDDEN LETTER · 星河彩蛋 &nbsp; ✦</div>
+
+      <div class="envelope-wrap" id="easterEnvelopeWrap" title="点击拆开隐藏彩蛋来信">
+        <div class="env-body">
+          <div class="env-pocket"></div>
+          <div class="env-to-label" id="easterEnvTo">给看完所有星光的你</div>
+        </div>
+        <div class="env-flap">
+          <svg viewBox="0 0 350 126" preserveAspectRatio="none">
+            <path d="M2,2 L348,2 L175,118 Z" fill="#322240" stroke="rgba(250,220,156,0.48)" stroke-width="1.4" />
+          </svg>
+        </div>
+        <div class="wax-seal">✦</div>
+      </div>
+
+      <div class="env-hint" id="easterEnvHint">所有照片与背面寄语都已被你读完 · 点击火漆拆开隐藏来信</div>
+
+      <div class="letter-card" id="easterLetterCard">
+        <div class="letter-ornament">✦ &nbsp; STARLIGHT EASTER EGG &nbsp; ✦</div>
+        <div class="letter-script" id="easterTitleDisplay">A Secret Letter</div>
+        <div class="letter-to" id="easterToDisplay">致 看完所有回忆的你</div>
+        <div class="letter-body" id="easterBodyDisplay"></div>
+        <div class="letter-from" id="easterFromDisplay">2026.12.25 · 藏在星河尽头的彩蛋</div>
+        <button class="letter-start-btn" id="btnCloseEasterEgg" type="button">✦ 珍藏这封信</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 主界面叠加层 -->
   <div class="ui-layer" id="uiLayer">
     <div class="top-left-wrap">
@@ -1721,6 +1850,10 @@
       <button class="replay-letter-btn" id="btnReplayLetter" type="button" title="重新查看开场祝福信">
         <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3.5 6.5L12 13l8.5-6.5" /></svg>
         <span>信件</span>
+      </button>
+      <button class="replay-letter-btn easter-egg-pill" id="btnEasterEggLetter" type="button" title="重温星河隐藏彩蛋来信">
+        <svg viewBox="0 0 24 24"><path d="M12 3l2.2 6.2L20.5 11l-6.3 1.8L12 19l-2.2-6.2L3.5 11l6.3-1.8L12 3z" /></svg>
+        <span>彩蛋信</span>
       </button>
       <button class="replay-letter-btn" id="btnQuickTheme" type="button" title="一键切换银河背景与圣诞树配色 (T 键)">
         <span class="theme-dot" id="quickThemeDot"></span>
@@ -2092,7 +2225,7 @@ document.querySelectorAll('#scenePhotoBg img[data-src]').forEach((img) => {
 if (!window.CHRISTMAS_MEMORIES) {
   await new Promise((resolve) => {
     const s = document.createElement('script');
-    s.src = './memories.js?v=3';
+    s.src = './memories.js?v=4';
     s.onload = () => resolve();
     s.onerror = () => resolve();
     document.head.appendChild(s);
@@ -2202,6 +2335,9 @@ const THEMES = {
 
 const STORAGE_KEY_CFG = 'christmas_tree_2026_config_v1';
 const STORAGE_KEY_NOTES = 'christmas_tree_2026_backnotes_v1';
+const STORAGE_KEY_WISHES = 'eternal_memories_wishes_v1';
+const STORAGE_KEY_PROGRESS = 'eternal_memories_read_progress_v1';
+const STORAGE_KEY_EASTER = 'eternal_memories_easter_unlocked_v1';
 const DB_NAME = 'ChristmasTreeMemoriesDB';
 const DB_STORE = 'memories';
 
@@ -2235,7 +2371,19 @@ const config = {
   showIntroLetter: savedCfg.showIntroLetter ?? fileCfg.showIntroLetter ?? true,
   letterTo: savedCfg.letterTo ?? fileCfg.letterTo ?? '致 特别的你',
   letterBody: savedCfg.letterBody ?? fileCfg.letterBody ?? '愿这个冬天的每一片雪花，\n都轻轻落在你温柔的梦里。\n这一年所有值得珍藏的瞬间，\n我都悄悄挂进了这棵发光的圣诞树里。\n圣诞快乐，愿你平安喜乐，万事胜意。',
-  letterFrom: savedCfg.letterFrom ?? fileCfg.letterFrom ?? '2026.12.25 · 圣诞快乐'
+  letterFrom: savedCfg.letterFrom ?? fileCfg.letterFrom ?? '2026.12.25 · 圣诞快乐',
+  wishSync: fileCfg.wishSync || { endpoint: '', secret: '' },
+  easterEggLetter: {
+    enabled: fileCfg.easterEggLetter?.enabled ?? true,
+    kicker: fileCfg.easterEggLetter?.kicker ?? '✦  HIDDEN LETTER · 星河彩蛋  ✦',
+    envelopeTo: fileCfg.easterEggLetter?.envelopeTo ?? '给看完所有星光的你',
+    envelopeHint: fileCfg.easterEggLetter?.envelopeHint ?? '所有照片与背面寄语都已被你读完 · 点击火漆拆开隐藏来信',
+    title: fileCfg.easterEggLetter?.title ?? 'A Secret Letter',
+    to: fileCfg.easterEggLetter?.to ?? '致 看完所有回忆的你',
+    body: fileCfg.easterEggLetter?.body ?? '当你翻看完挂在树上的每一张照片，\n也读完了藏在相片背面的每一句话，\n这封偷偷藏在星河深处的隐藏来信，终于向你展开。\n\n（后续只需在 memories.js 的 easterEggLetter 中填入你想写的内容即可。）',
+    from: fileCfg.easterEggLetter?.from ?? '2026.12.25 · 藏在星河尽头的彩蛋',
+    buttonText: fileCfg.easterEggLetter?.buttonText ?? '✦ 珍藏这封信'
+  }
 };
 if (!THEMES[config.theme]) config.theme = 'roseGold';
 
@@ -6299,6 +6447,148 @@ const editCardBackNote = document.getElementById('editCardBackNote');
 let activeCardFlipped = false;
 let activeFlipAngle = 0;
 
+/* ----------------------------------------------------------------------------
+ *  12.1 记忆正反面阅读进度追踪 & 全部读完隐藏彩蛋来信系统
+ * ---------------------------------------------------------------------------- */
+const easterEggOverlay = document.getElementById('easterEggOverlay');
+const easterEggStage = document.getElementById('easterEggStage');
+const easterEnvelopeWrap = document.getElementById('easterEnvelopeWrap');
+const btnCloseEasterEgg = document.getElementById('btnCloseEasterEgg');
+const btnEasterEggLetter = document.getElementById('btnEasterEggLetter');
+
+const readProgressMap = (() => {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY_PROGRESS) || '{}'); }
+  catch { return {}; }
+})();
+
+let easterEggUnlocked = (() => {
+  try { return localStorage.getItem(STORAGE_KEY_EASTER) === '1'; }
+  catch { return false; }
+})();
+let easterEggOpened = false;
+let easterEggPendingAutoOpen = false;
+
+function persistReadProgress() {
+  try { localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(readProgressMap)); } catch {}
+}
+
+function getMemoryProgressKey(mem) {
+  if (!mem) return '';
+  return String(mem.src || mem.id || '');
+}
+
+function getTrackedMemories() {
+  const fileMems = memories.filter((m) => m.source === 'file');
+  return fileMems.length ? fileMems : memories.filter((m) => m.source !== 'default');
+}
+
+function getReadProgressStats() {
+  const tracked = getTrackedMemories();
+  let completed = 0;
+  for (const m of tracked) {
+    const rec = readProgressMap[getMemoryProgressKey(m)];
+    if (rec && rec.front && rec.back) completed++;
+  }
+  return { completed, total: tracked.length };
+}
+
+function applyEasterEggContent() {
+  const cfg = config.easterEggLetter || {};
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
+  setTxt('easterKicker', cfg.kicker);
+  setTxt('easterEnvTo', cfg.envelopeTo);
+  setTxt('easterEnvHint', cfg.envelopeHint);
+  setTxt('easterTitleDisplay', cfg.title);
+  setTxt('easterToDisplay', cfg.to);
+  setTxt('easterBodyDisplay', cfg.body);
+  setTxt('easterFromDisplay', cfg.from);
+  setTxt('btnCloseEasterEgg', cfg.buttonText);
+  if (btnEasterEggLetter) {
+    btnEasterEggLetter.classList.toggle('unlocked', Boolean(cfg.enabled && easterEggUnlocked));
+  }
+}
+
+function openEasterEggOverlay(withCelebration = true) {
+  if (!config.easterEggLetter || !config.easterEggLetter.enabled) return;
+  applyEasterEggContent();
+  easterEggOpened = false;
+  easterEggStage.classList.remove('opening', 'opened');
+  easterEggOverlay.classList.add('show');
+  if (withCelebration) {
+    launchFireworkShow(9);
+    spawnMeteor(true);
+    setTimeout(() => spawnMeteor(true), 320);
+    if (ensureAudioCtx()) {
+      playChime(587.33);
+      setTimeout(() => playChime(783.99), 180);
+      setTimeout(() => playChime(1046.5), 360);
+    }
+  }
+}
+
+function closeEasterEggOverlay() {
+  easterEggOverlay.classList.remove('show');
+  playChime(523.25);
+}
+
+if (easterEnvelopeWrap) {
+  easterEnvelopeWrap.addEventListener('click', () => {
+    if (easterEggOpened) return;
+    easterEggOpened = true;
+    if (ensureAudioCtx()) {
+      playChime(659.25);
+      setTimeout(() => playChime(880), 160);
+    }
+    easterEggStage.classList.add('opening');
+    setTimeout(() => {
+      easterEggStage.classList.add('opened');
+      spawnMeteor(true);
+    }, 340);
+  });
+}
+if (btnCloseEasterEgg) btnCloseEasterEgg.addEventListener('click', closeEasterEggOverlay);
+if (btnEasterEggLetter) btnEasterEggLetter.addEventListener('click', () => openEasterEggOverlay(false));
+
+function markMemoryViewed(mem, side) {
+  if (!mem || !config.easterEggLetter?.enabled) return;
+  const key = getMemoryProgressKey(mem);
+  if (!key) return;
+  if (!readProgressMap[key]) readProgressMap[key] = { front: false, back: false };
+  if (side === 'front') readProgressMap[key].front = true;
+  if (side === 'back') {
+    readProgressMap[key].front = true;
+    readProgressMap[key].back = true;
+  }
+  persistReadProgress();
+
+  const { completed, total } = getReadProgressStats();
+  if (total > 0 && completed >= total && !easterEggUnlocked) {
+    easterEggUnlocked = true;
+    easterEggPendingAutoOpen = true;
+    try { localStorage.setItem(STORAGE_KEY_EASTER, '1'); } catch {}
+    if (btnEasterEggLetter) btnEasterEggLetter.classList.add('unlocked');
+    showToast(`✦ 全部 ${total} 份照片与背面寄语都已读完，收起相片将开启隐藏来信…`, 4200);
+  }
+}
+
+// 开发者预览/重置彩蛋的控制台便捷工具
+window.__PREVIEW_EASTER_EGG__ = () => {
+  easterEggUnlocked = true;
+  if (btnEasterEggLetter) btnEasterEggLetter.classList.add('unlocked');
+  openEasterEggOverlay(true);
+};
+window.__RESET_EASTER_EGG__ = () => {
+  Object.keys(readProgressMap).forEach((k) => delete readProgressMap[k]);
+  easterEggUnlocked = false;
+  easterEggPendingAutoOpen = false;
+  try {
+    localStorage.removeItem(STORAGE_KEY_PROGRESS);
+    localStorage.removeItem(STORAGE_KEY_EASTER);
+  } catch {}
+  if (btnEasterEggLetter) btnEasterEggLetter.classList.remove('unlocked');
+  showToast('彩蛋阅读进度已重置');
+};
+
 function updateInspectorBar() {
   if (!activeCard) {
     inspectorBar.classList.remove('show');
@@ -6306,8 +6596,19 @@ function updateInspectorBar() {
     return;
   }
   const mem = activeCard.userData.memory;
+  const rec = readProgressMap[getMemoryProgressKey(mem)];
+  const stats = getReadProgressStats();
   inspectorCaption.textContent = mem.caption || `记忆 #${activeCard.userData.index + 1}`;
-  inspectorDate.textContent = activeCardFlipped ? '正在查看背面文字' : (mem.date || (mem.type === 'video' ? '视频记忆' : '2026'));
+  if (activeCardFlipped) {
+    inspectorDate.textContent = stats.total > 0
+      ? `正在查看背面文字 · 已读完 ${stats.completed}/${stats.total}`
+      : '正在查看背面文字';
+  } else {
+    const baseDate = mem.date || (mem.type === 'video' ? '视频记忆' : '2026');
+    inspectorDate.textContent = (rec && rec.front && rec.back)
+      ? `${baseDate} · ✦ 正反面已读`
+      : `${baseDate} · 翻面查看背面寄语`;
+  }
   btnFlipCard.classList.toggle('active', activeCardFlipped);
   if (labelFlipCard) labelFlipCard.textContent = activeCardFlipped ? '看正面' : '翻面';
   inspectorBar.classList.add('show');
@@ -6319,6 +6620,7 @@ function pickUpCard(card) {
   activeCard = card;
   activeCardFlipped = false;
   closeNoteEditor();
+  markMemoryViewed(card.userData.memory, 'front');
   if (card.userData.videoEl) {
     card.userData.videoEl.play().catch(() => {});
   }
@@ -6333,11 +6635,19 @@ function putBackCard() {
   closeNoteEditor();
   playChime(523.25);
   updateInspectorBar();
+
+  if (easterEggPendingAutoOpen) {
+    easterEggPendingAutoOpen = false;
+    setTimeout(() => openEasterEggOverlay(true), 520);
+  }
 }
 
 function toggleFlipActiveCard(forceFlipped = null) {
   if (!activeCard) return;
   activeCardFlipped = forceFlipped === null ? !activeCardFlipped : Boolean(forceFlipped);
+  if (activeCardFlipped) {
+    markMemoryViewed(activeCard.userData.memory, 'back');
+  }
   playChime(activeCardFlipped ? 783.99 : 659.25);
   updateInspectorBar();
 }
@@ -7061,7 +7371,289 @@ document.getElementById('btnNextCard').addEventListener('click', () => {
 });
 document.getElementById('btnPutBack').addEventListener('click', putBackCard);
 
-// 许愿系统
+// 许愿系统：流星衔走心愿电影级动态特效 + 同步存档至仓库 wishes/ 目录
+const wishVfxCanvas = document.getElementById('wishVfxCanvas');
+const wishVfxCtx = wishVfxCanvas ? wishVfxCanvas.getContext('2d') : null;
+const activeWishAnimations = [];
+let wishVfxRaf = 0;
+
+function resizeWishVfxCanvas() {
+  if (!wishVfxCanvas || !wishVfxCtx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  wishVfxCanvas.width = Math.floor(window.innerWidth * dpr);
+  wishVfxCanvas.height = Math.floor(window.innerHeight * dpr);
+  wishVfxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function launchWishMeteorCarryAnimation(wishText) {
+  if (!wishVfxCanvas || !wishVfxCtx) return;
+  resizeWishVfxCanvas();
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+
+  const anim = {
+    text: `✦ ${wishText}`,
+    startAt: performance.now(),
+    phase1End: 1050,   // 心愿文字缓缓升空凝光
+    phase2End: 2750,   // 璀璨流星掠过并衔起心愿奔向星河
+    totalDur: 4100,    // 残留星尘温柔飘散
+    startX: W * 0.50,
+    startY: H * 0.62,
+    hoverX: W * 0.44,
+    hoverY: H * 0.43,
+    exitX: W * 1.14,
+    exitY: H * 0.08,
+    meteorStartX: -W * 0.14,
+    meteorStartY: H * 0.78,
+    caughtBurstDone: false,
+    sparks: [],
+    rings: []
+  };
+
+  activeWishAnimations.push(anim);
+  if (!wishVfxRaf) {
+    wishVfxRaf = requestAnimationFrame(stepWishVfx);
+  }
+}
+
+function stepWishVfx(now) {
+  if (!wishVfxCtx || !wishVfxCanvas) return;
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  wishVfxCtx.clearRect(0, 0, W, H);
+
+  for (let i = activeWishAnimations.length - 1; i >= 0; i--) {
+    const a = activeWishAnimations[i];
+    const t = now - a.startAt;
+    if (t >= a.totalDur) {
+      activeWishAnimations.splice(i, 1);
+      continue;
+    }
+
+    const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+    const easeInOutQuad = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+
+    let textX = a.hoverX;
+    let textY = a.hoverY;
+    let textAlpha = 0;
+    let textScale = 1;
+    let textTilt = 0;
+
+    if (t < a.phase1End) {
+      // 第一幕：心愿文字从许愿栏缓缓浮升到夜空
+      const p = easeOutCubic(t / a.phase1End);
+      textX = a.startX + (a.hoverX - a.startX) * p;
+      textY = a.startY + (a.hoverY - a.startY) * p;
+      textAlpha = Math.min(1, p * 1.4);
+      textScale = 0.86 + p * 0.16;
+
+      if (Math.random() < 0.45) {
+        a.sparks.push({
+          x: textX + (Math.random() - 0.5) * 140,
+          y: textY + (Math.random() - 0.5) * 26,
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: -0.35 - Math.random() * 0.65,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.015,
+          r: 1.2 + Math.random() * 2.1,
+          color: Math.random() < 0.5 ? '#ffe7b3' : '#f8c3da'
+        });
+      }
+    } else if (t < a.phase2End) {
+      // 第二幕：主流星从左下高速划入，撞亮心愿并携带着心愿一起飞向右上星河
+      const p2 = (t - a.phase1End) / (a.phase2End - a.phase1End);
+      const catchPoint = 0.34;
+
+      let mx, my, prevMx, prevMy;
+      if (p2 < catchPoint) {
+        const k = easeInOutQuad(p2 / catchPoint);
+        mx = a.meteorStartX + (a.hoverX - a.meteorStartX) * k;
+        my = a.meteorStartY + (a.hoverY - a.meteorStartY) * k;
+        const kPrev = Math.max(0, k - 0.16);
+        prevMx = a.meteorStartX + (a.hoverX - a.meteorStartX) * kPrev;
+        prevMy = a.meteorStartY + (a.hoverY - a.meteorStartY) * kPrev;
+
+        // 心愿悬停微光等待流星到来
+        textX = a.hoverX;
+        textY = a.hoverY + Math.sin(p2 * 18) * 3;
+        textAlpha = 1;
+        textScale = 1.02;
+      } else {
+        // 衔起瞬间触发星环耀斑 + 清脆音符 + 3D 联动流星
+        if (!a.caughtBurstDone) {
+          a.caughtBurstDone = true;
+          a.rings.push({ x: a.hoverX, y: a.hoverY, r: 10, maxR: 120, alpha: 0.95 });
+          spawnMeteor(true);
+          if (ensureAudioCtx()) playChime(1046.5);
+          for (let s = 0; s < 34; s++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 1.4 + Math.random() * 4.4;
+            a.sparks.push({
+              x: a.hoverX,
+              y: a.hoverY,
+              vx: Math.cos(ang) * spd + 1.8,
+              vy: Math.sin(ang) * spd - 0.9,
+              life: 1,
+              decay: 0.015 + Math.random() * 0.018,
+              r: 1.5 + Math.random() * 2.8,
+              color: s % 3 === 0 ? '#ffffff' : (s % 3 === 1 ? '#fde2a2' : '#f7b8d8')
+            });
+          }
+        }
+
+        const k = easeInOutQuad((p2 - catchPoint) / (1 - catchPoint));
+        // 优雅的弧形抛物星轨飞往右上银河
+        const ctrlX = (a.hoverX + a.exitX) * 0.5;
+        const ctrlY = Math.min(a.hoverY, a.exitY) - H * 0.11;
+        const inv = 1 - k;
+        mx = inv * inv * a.hoverX + 2 * inv * k * ctrlX + k * k * a.exitX;
+        my = inv * inv * a.hoverY + 2 * inv * k * ctrlY + k * k * a.exitY;
+
+        const kp = Math.max(0, k - 0.13);
+        const invP = 1 - kp;
+        prevMx = invP * invP * a.hoverX + 2 * invP * kp * ctrlX + kp * kp * a.exitX;
+        prevMy = invP * invP * a.hoverY + 2 * invP * kp * ctrlY + kp * kp * a.exitY;
+
+        // 心愿文字紧随流星尾翼飞向星海并缓缓化作星光消隐
+        textX = mx - 46 * (1 - k * 0.4);
+        textY = my + 16 * (1 - k * 0.4);
+        textAlpha = Math.max(0, 1 - Math.pow(k, 1.35));
+        textScale = Math.max(0.42, 1.02 - k * 0.56);
+        textTilt = -0.22 * (1 - k * 0.35);
+      }
+
+      // 绘制璀璨流星长尾迹与炽白星核
+      const grad = wishVfxCtx.createLinearGradient(mx, my, prevMx, prevMy);
+      grad.addColorStop(0, 'rgba(255, 253, 245, 0.98)');
+      grad.addColorStop(0.28, 'rgba(252, 224, 158, 0.88)');
+      grad.addColorStop(0.65, 'rgba(244, 174, 214, 0.42)');
+      grad.addColorStop(1, 'rgba(162, 138, 255, 0)');
+      wishVfxCtx.save();
+      wishVfxCtx.strokeStyle = grad;
+      wishVfxCtx.lineWidth = 4.2;
+      wishVfxCtx.lineCap = 'round';
+      wishVfxCtx.beginPath();
+      wishVfxCtx.moveTo(mx, my);
+      wishVfxCtx.lineTo(prevMx, prevMy);
+      wishVfxCtx.stroke();
+
+      const headGlow = wishVfxCtx.createRadialGradient(mx, my, 0, mx, my, 24);
+      headGlow.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      headGlow.addColorStop(0.32, 'rgba(255, 232, 174, 0.78)');
+      headGlow.addColorStop(1, 'rgba(255, 210, 160, 0)');
+      wishVfxCtx.fillStyle = headGlow;
+      wishVfxCtx.beginPath();
+      wishVfxCtx.arc(mx, my, 24, 0, Math.PI * 2);
+      wishVfxCtx.fill();
+      wishVfxCtx.restore();
+
+      // 沿流星尾迹洒下闪烁星尘
+      for (let s = 0; s < 3; s++) {
+        a.sparks.push({
+          x: mx + (Math.random() - 0.5) * 14,
+          y: my + (Math.random() - 0.5) * 14,
+          vx: (prevMx - mx) * 0.02 + (Math.random() - 0.5) * 1.1,
+          vy: (prevMy - my) * 0.02 + (Math.random() - 0.5) * 1.1 + 0.25,
+          life: 1,
+          decay: 0.02 + Math.random() * 0.02,
+          r: 1.2 + Math.random() * 2.2,
+          color: Math.random() < 0.5 ? '#ffe7b3' : '#ffd0ea'
+        });
+      }
+    }
+
+    // 绘制心愿发光文字
+    if (textAlpha > 0.01) {
+      wishVfxCtx.save();
+      wishVfxCtx.translate(textX, textY);
+      wishVfxCtx.rotate(textTilt);
+      wishVfxCtx.scale(textScale, textScale);
+      wishVfxCtx.globalAlpha = textAlpha;
+      wishVfxCtx.font = '500 21px "Noto Serif SC", "Songti SC", Georgia, serif';
+      wishVfxCtx.textAlign = 'center';
+      wishVfxCtx.textBaseline = 'middle';
+      wishVfxCtx.shadowColor = 'rgba(248, 212, 146, 0.9)';
+      wishVfxCtx.shadowBlur = 22;
+      wishVfxCtx.fillStyle = '#fff9ee';
+      wishVfxCtx.fillText(a.text, 0, 0);
+      wishVfxCtx.restore();
+    }
+
+    // 绘制撞击瞬间的光环扩散
+    for (let r = a.rings.length - 1; r >= 0; r--) {
+      const ring = a.rings[r];
+      ring.r += (ring.maxR - ring.r) * 0.11;
+      ring.alpha -= 0.028;
+      if (ring.alpha <= 0) { a.rings.splice(r, 1); continue; }
+      wishVfxCtx.save();
+      wishVfxCtx.globalAlpha = ring.alpha;
+      wishVfxCtx.strokeStyle = '#fde6b4';
+      wishVfxCtx.lineWidth = 1.8;
+      wishVfxCtx.beginPath();
+      wishVfxCtx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+      wishVfxCtx.stroke();
+      wishVfxCtx.restore();
+    }
+
+    // 更新并绘制飘散星尘粒子
+    for (let s = a.sparks.length - 1; s >= 0; s--) {
+      const sp = a.sparks[s];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.vx *= 0.985;
+      sp.vy *= 0.985;
+      sp.life -= sp.decay;
+      if (sp.life <= 0) { a.sparks.splice(s, 1); continue; }
+      wishVfxCtx.save();
+      wishVfxCtx.globalAlpha = sp.life * 0.92;
+      wishVfxCtx.fillStyle = sp.color;
+      wishVfxCtx.shadowColor = sp.color;
+      wishVfxCtx.shadowBlur = 8;
+      wishVfxCtx.beginPath();
+      wishVfxCtx.arc(sp.x, sp.y, sp.r * sp.life, 0, Math.PI * 2);
+      wishVfxCtx.fill();
+      wishVfxCtx.restore();
+    }
+  }
+
+  if (activeWishAnimations.length > 0) {
+    wishVfxRaf = requestAnimationFrame(stepWishVfx);
+  } else {
+    wishVfxRaf = 0;
+  }
+}
+
+async function syncWishToRepo(wishText) {
+  const user = (window.__ETERNAL_USER__ && window.__ETERNAL_USER__.username) || '星河访客';
+  const entry = { wish: wishText, user, createdAt: new Date().toISOString() };
+
+  // 先持久化到本地浏览器，确保愿望永不丢失
+  try {
+    const list = JSON.parse(localStorage.getItem(STORAGE_KEY_WISHES) || '[]');
+    list.push(entry);
+    localStorage.setItem(STORAGE_KEY_WISHES, JSON.stringify(list));
+  } catch {}
+
+  const syncCfg = config.wishSync || {};
+  const endpoint = String(syncCfg.endpoint || '').trim();
+  if (!endpoint) return { synced: false, reason: 'unconfigured' };
+
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (syncCfg.secret) headers['X-Wish-Secret'] = syncCfg.secret;
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(entry)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return { synced: true };
+  } catch (err) {
+    console.warn('[WishSync] 同步愿望到仓库失败:', err);
+    return { synced: false, reason: 'network' };
+  }
+}
+
 function openWishBar() {
   wishBar.classList.add('show');
   setTimeout(() => wishInput.focus(), 60);
@@ -7071,24 +7663,24 @@ function closeWishBar() {
   wishInput.blur();
 }
 wishClose.addEventListener('click', closeWishBar);
-wishBar.addEventListener('submit', (e) => {
+wishBar.addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = wishInput.value.trim();
   if (!text) { closeWishBar(); return; }
   wishInput.value = '';
   closeWishBar();
-  spawnMeteor(true);
-  setTimeout(() => spawnMeteor(true), 240);
-  playChime(783.99);
 
-  const el = document.createElement('div');
-  el.className = 'floating-wish';
-  el.textContent = `✦ ${text}`;
-  el.style.left = (32 + Math.random() * 36) + 'vw';
-  el.style.top = (28 + Math.random() * 24) + 'vh';
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 6400);
-  showToast('心愿已随流星寄往星河 ✦');
+  // 触发流星衔走心愿的电影级动态效果 + 3D 星河流星联动
+  playChime(783.99);
+  launchWishMeteorCarryAnimation(text);
+  setTimeout(() => spawnMeteor(true), 1200);
+  showToast('心愿正随流星奔向星河 ✦', 3000);
+
+  // 异步同步提交到 GitHub 仓库的 wishes/ 文件夹
+  const result = await syncWishToRepo(text);
+  if (result.synced) {
+    setTimeout(() => showToast('心愿已被星河永久珍藏 ✦', 2600), 2600);
+  }
 });
 
 // 批量上传照片与视频（并写入 IndexedDB）
@@ -8326,6 +8918,7 @@ function animate() {
 
 // 窗口自适应
 window.addEventListener('resize', () => {
+  resizeWishVfxCanvas();
   const w = window.innerWidth;
   const h = window.innerHeight;
   const pr = getRenderPixelRatio();
@@ -8353,6 +8946,7 @@ window.addEventListener('resize', () => {
  *  18. 启动初始化
  * ---------------------------------------------------------------------------- */
 applyTextConfig();
+applyEasterEggContent();
 applyTheme(config.theme);
 codeRunnerHud.classList.toggle('hidden', !config.showCodeRunner);
 await initMemories();

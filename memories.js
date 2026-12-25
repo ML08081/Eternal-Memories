@@ -14,7 +14,28 @@ window.CHRISTMAS_CONFIG = {
   showIntroLetter: true,
   letterTo: "致 特别的你",
   letterBody: "愿这个冬天的每一片雪花，\n都轻轻落在你温柔的梦里。\n这一年所有值得珍藏的瞬间，\n我都悄悄挂进了这棵发光的圣诞树里。\n圣诞快乐，愿你平安喜乐，万事胜意。",
-  letterFrom: "2026.12.25 · 圣诞快乐"
+  letterFrom: "2026.12.25 · 圣诞快乐",
+
+  // 心愿同步配置：将 cloudflare-worker/wish-worker.js 部署后填入 Worker 网址，
+  // 访客许愿时就会自动把心愿保存到本仓库的 wishes/ 文件夹中
+  wishSync: {
+    endpoint: "",
+    secret: ""
+  },
+
+  // 隐藏彩蛋信件配置（当访客看完所有照片及其背面寄语后自动触发）
+  // 之后想好信件内容，直接修改下面的 title / to / body / from 即可
+  easterEggLetter: {
+    enabled: true,
+    kicker: "✦  HIDDEN LETTER · 星河彩蛋  ✦",
+    envelopeTo: "给看完所有星光的你",
+    envelopeHint: "所有照片与背面寄语都已被你读完 · 点击火漆拆开隐藏来信",
+    title: "A Secret Letter",
+    to: "致 看完所有回忆的你",
+    body: "当你翻看完挂在树上的每一张照片，\n也读完了藏在相片背面的每一句话，\n这封偷偷藏在星河深处的隐藏来信，终于向你展开。\n\n（这里的信件正文已为你预留好位置，\n之后想好内容后，打开 memories.js 中的 easterEggLetter 修改即可。）",
+    from: "2026.12.25 · 藏在星河尽头的彩蛋",
+    buttonText: "✦ 珍藏这封信"
+  }
 };
 
 window.CHRISTMAS_MEMORIES = [

@@ -19,7 +19,7 @@ window.CHRISTMAS_CONFIG = {
   // 心愿同步配置：将 cloudflare-worker/wish-worker.js 部署后填入 Worker 网址，
   // 访客许愿时就会自动把心愿保存到本仓库的 wishes/ 文件夹中
   wishSync: {
-    endpoint: "",
+    endpoint: "https://eternal-memories-wish.3369708193.workers.dev",
     secret: ""
   },
 

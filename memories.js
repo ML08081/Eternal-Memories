@@ -1,39 +1,34 @@
-// ============================================================================
-//  自定义记忆配置文件（已导入全部 22 段 2026 专属照片与视频记忆 + 文艺背面寄语）
-//  提示：每张拍立得均支持点击拿起 → 「翻面」阅览背面寄语，或「写背面」在线改写。
-// ============================================================================
-
 window.CHRISTMAS_CONFIG = {
-  badge: "CHRISTMAS 2026",
-  titleLine1: "Merry",
-  titleLine2: "Christmas",
-  subtitle: "把今年的照片和视频，挂在光里",
-  targetDate: "2026-12-25",
-  theme: "roseGold",
-  showCodeRunner: true,
-  showIntroLetter: true,
-  letterTo: "致 特别的你",
-  letterBody: "愿这个冬天的每一片雪花，\n都轻轻落在你温柔的梦里。\n这一年所有值得珍藏的瞬间，\n我都悄悄挂进了这棵发光的圣诞树里。\n圣诞快乐，愿你平安喜乐，万事胜意。",
-  letterFrom: "2026.12.25 · 圣诞快乐",
-
-  // 心愿同步配置：将 cloudflare-worker/wish-worker.js 部署后填入 Worker 网址，
-  // 访客许愿时就会自动把心愿保存到本仓库的 wishes/ 文件夹中
-  wishSync: {
-    endpoint: "https://eternal-memories-wish.3369708193.workers.dev",
-    secret: ""
+  "badge": "CHRISTMAS 2026",
+  "titleLine1": "Merry",
+  "titleLine2": "Christmas",
+  "subtitle": "星光点点，银河漫漫",
+  "targetDate": "2026-12-25",
+  "theme": "roseGold",
+  "autoSpin": true,
+  "snow": true,
+  "meteor": true,
+  "autoFirework": false,
+  "musicTrack": 0,
+  "showCodeRunner": true,
+  "showIntroLetter": true,
+  "letterTo": "致 特别的你",
+  "letterBody": "愿这个冬天的每一片雪花，\n都轻轻落在你温柔的梦里。\n这一年所有值得珍藏的瞬间，\n我都挂进了这棵发光的圣诞树里。\n圣诞快乐，愿你平安喜乐，万事胜意。",
+  "letterFrom": "2026.12.25 · 圣诞快乐",
+  "wishSync": {
+    "endpoint": "https://eternal-memories-wish.3369708193.workers.dev",
+    "secret": ""
   },
-
-  // 隐藏彩蛋信件配置（当访客看完所有照片及其背面寄语后自动触发）
-  easterEggLetter: {
-    enabled: true,
-    kicker: "✦  HIDDEN LETTER · 星河彩蛋  ✦",
-    envelopeTo: "恭喜你，触发了彩蛋",
-    envelopeHint: "所有照片与背面寄语都已被你读完 · 点击火漆拆开彩蛋来信",
-    title: "Starlight",
-    to: "恭喜你，触发了彩蛋",
-    body: "选星河为题\n原因如下\n愿美好恒久，岁岁常欢\n愿你的征途是星辰大海\n也愿时刻勿忘，你璨若繁星",
-    from: "2026.12.25 · 星光记忆",
-    buttonText: "✦ 珍藏这封信"
+  "easterEggLetter": {
+    "enabled": true,
+    "kicker": "✦  HIDDEN LETTER · 星河彩蛋  ✦",
+    "envelopeTo": "恭喜你，触发了彩蛋",
+    "envelopeHint": "所有照片与背面寄语都已被你读完 · 点击火漆拆开彩蛋来信",
+    "title": "Starlight",
+    "to": "恭喜你，触发了彩蛋",
+    "body": "选星河为题\n原因如下\n愿美好恒久，岁岁常欢\n愿你的征途是星辰大海\n也愿时刻勿忘，你璨若繁星",
+    "from": "2026.12.25 · 星光记忆",
+    "buttonText": "✦ 珍藏这封信"
   }
 };
 
@@ -43,21 +38,21 @@ window.CHRISTMAS_MEMORIES = [
     "type": "image",
     "caption": "梦境摩天轮",
     "date": "2026.03.14",
-    "backNote": "当座舱缓缓升进暮色里，\n整座城市的灯火都在脚下泛起微澜。\n原来有些旋转不是为了抵达，\n而是把三月的晚风，绕成一场不愿醒的梦。"
+    "backNote": "当座舱缓缓升进暮色里\n整座城市的灯火都在脚下泛起微澜\n原来有些旋转不是为了抵达\n而是把三月的晚风，绕成一场不愿醒的梦"
   },
   {
     "src": "./memories/mem_02.jpg",
     "type": "image",
     "caption": "落日晚霞",
     "date": "2026.03.14",
-    "backNote": "天边烧起一匹柔软的橘粉绸缎，\n连云朵都放慢了告别的速度。\n恰好你在风里回头，\n落日便成了这一天最盛大的注脚。"
+    "backNote": "天边烧起一匹柔软的橘粉绸缎\n连云朵都放慢了告别的速度\n恰好你回头，为它驻足\n落日便成了这一天最盛大的美好"
   },
   {
     "src": "./memories/mem_03.jpg",
     "type": "image",
     "caption": "卷发大成功",
     "date": "2026.03.21",
-    "backNote": "春风刚把枝头吹软，\n连发梢也跟着卷出了轻盈的弧度。\n镜中那一瞬扬起的眉眼，\n比三月所有的晴天都要明媚几分。"
+    "backNote": "春风刚把枝头吹软\n连发梢也跟着卷出了轻盈的弧度"
   },
   {
     "src": "./memories/mem_04.jpg",
@@ -71,14 +66,14 @@ window.CHRISTMAS_MEMORIES = [
     "type": "image",
     "caption": "美甲好看，落日温柔",
     "date": "2026.04.19",
-    "backNote": "指尖沾了一点微光，\n恰好接住四月黄昏垂落的琥珀色。\n世间美好原是如此轻盈——\n举手投足之间，落日都为你放低了眉眼。"
+    "backNote": "指尖沾了一点微光\n恰好接住四月黄昏垂落的琥珀色\n世间美好原是如此轻盈\n举手投足之间，落日都为你放低了眉眼"
   },
   {
     "src": "./memories/mem_06.mp4",
     "type": "video",
     "caption": "你知道天空有多蓝",
     "date": "2026.04.24",
-    "backNote": "四月的风把云絮揉得极薄，\n抬头便跌进一整片清透的群青。\n若问那天天空究竟有多蓝，\n大约就是按下快门时，心底无声泛起的晴朗。"
+    "backNote": "四月的风把云絮揉得极薄，\n抬头便跌进一整片清透的群青。\n你问那天天空究竟有多蓝，\n大约就是按下快门时，心底无声泛起的晴朗。"
   },
   {
     "src": "./memories/mem_07.jpg",
@@ -99,21 +94,21 @@ window.CHRISTMAS_MEMORIES = [
     "type": "image",
     "caption": "光透过发丝",
     "date": "2026.05.10",
-    "backNote": "斜阳穿过发梢的那一秒，\n细碎的金色便在肩头悄悄停泊。\n时间仿佛在这帧画面里屏住呼吸，\n只为替你留住这一缕会发光的温柔。"
+    "backNote": "斜阳穿过发梢的那一刹\n细碎的金色便在肩头悄悄停泊\n时间仿佛在这帧画面里屏住呼吸\n替你留住这一缕会发光的温柔。"
   },
   {
     "src": "./memories/mem_10.jpg",
     "type": "image",
     "caption": "细嗅蔷薇",
     "date": "2026.05.10",
-    "backNote": "心有山海奔涌，亦不忘低眉听花。\n在五月最饱满的芳菲里稍作停驻，\n一缕蔷薇暗香沾上衣襟，\n原是生活悄悄递来的浪漫回信。"
+    "backNote": "心有山海奔涌，亦不忘低眉听花\n在五月最饱满的芳菲里稍作停驻"
   },
   {
     "src": "./memories/mem_11.jpg",
     "type": "image",
     "caption": "7月14日",
     "date": "2026.07.14",
-    "backNote": "盛夏正走到最滚烫的中章，\n蝉鸣、汽水与长长的白昼都在发光。\n把七月十四日折成一枚书签，\n夹进记忆里，翻开时依旧带着夏夜微甜的风。"
+    "backNote": "把七月十四日折成一枚书签\n夹进记忆里，翻开时依旧带着夏夜微甜的风"
   },
   {
     "src": "./memories/mem_12.jpg",
@@ -134,14 +129,14 @@ window.CHRISTMAS_MEMORIES = [
     "type": "image",
     "caption": "绿荫",
     "date": "2026.10.11",
-    "backNote": "十月的日光穿过层叠叶隙，\n在地面织出一片晃动的翡翠碎影。\n站进这片沉静的绿荫里深呼吸，\n连匆忙的季节也愿为你慢下半拍。"
+    "backNote": "十月的日光穿过层叠叶隙，\n在地面织出一片晃动的翡翠碎影。\n站进这片沉静的绿荫里深呼吸，\n独享一刻静谧"
   },
   {
     "src": "./memories/mem_15.jpg",
     "type": "image",
     "caption": "落日晚风",
     "date": "2026.11.20",
-    "backNote": "十一月的黄昏来得格外从容，\n晚风掠过耳畔，带着微凉的松木气。\n看着夕阳一点点沉进天际线，\n忽然觉得，所有奔波都被温柔地接住了。"
+    "backNote": "十一月的黄昏来得格外从容，\n晚风掠过耳畔，带着微凉的松木气。\n看着夕阳一点点沉进天际线，\n忽然觉得，所有烦恼都被温柔地接住了。"
   },
   {
     "src": "./memories/mem_16.jpg",
@@ -155,21 +150,21 @@ window.CHRISTMAS_MEMORIES = [
     "type": "image",
     "caption": "光过廊桥",
     "date": "2026",
-    "backNote": "光影顺着廊柱斜斜铺过青石，\n一头连着微风拂过的旧时光，\n一头通往星辰未至的新风景。\n走过这座桥时，连脚步都变得像诗行一样轻。"
+    "backNote": "光影顺着廊柱斜斜铺过青石\n一头连着微风拂过的旧时光\n一头通往星辰未至的新风景"
   },
   {
     "src": "./memories/mem_18.jpg",
     "type": "image",
     "caption": "校园一角",
     "date": "2026",
-    "backNote": "白墙、树影与下课铃后的微风，\n藏着人生中最清澈的一段留白。\n多年以后再回头望向这一角，\n那年阳光斜落的角度，依然明亮如初。"
+    "backNote": "白墙、树影与下课铃后的微风，\n藏着人生中最清澈的一段留白。\n愿多年以后再回头望向这一角，\n那年阳光斜落的角度，依然明亮如初。"
   },
   {
     "src": "./memories/mem_19.jpg",
     "type": "image",
     "caption": "桂花开，桂花落",
     "date": "2026",
-    "backNote": "风起时满城浮着细碎的甜香，\n风歇时金黄的花雨铺满青砖。\n桂花开得静默，落得也从容，\n像极了那些无需言说、却久久留香的心动。"
+    "backNote": "风起时满城浮着细碎的甜香\n风歇时金黄的花雨铺满一路\n桂花开得静默，落得也从容"
   },
   {
     "src": "./memories/mem_20.jpg",

@@ -2027,7 +2027,7 @@
         <span class="line1" id="titleLine1">Merry</span>
         <span class="line2" id="titleLine2">Christmas</span>
       </h1>
-      <p class="subtitle" id="subtitleText">把今年的照片和视频，挂在光里</p>
+      <p class="subtitle" id="subtitleText">星光点点，银河漫漫</p>
     </header>
 
     <!-- 右下角控制胶囊栏 -->
@@ -2322,7 +2322,7 @@ document.querySelectorAll('#scenePhotoBg img[data-src]').forEach((img) => {
 if (!window.CHRISTMAS_MEMORIES) {
   await new Promise((resolve) => {
     const s = document.createElement('script');
-    s.src = './memories.js?v=7';
+    s.src = './memories.js?v=8';
     s.onload = () => resolve();
     s.onerror = () => resolve();
     document.head.appendChild(s);
@@ -2430,8 +2430,8 @@ const THEMES = {
   }
 };
 
-const STORAGE_KEY_CFG = 'christmas_tree_2026_config_v1';
-const STORAGE_KEY_NOTES = 'christmas_tree_2026_backnotes_v1';
+const STORAGE_KEY_CFG = 'christmas_tree_2026_config_v2';
+const STORAGE_KEY_NOTES = 'christmas_tree_2026_backnotes_v2';
 const STORAGE_KEY_DELETED = 'christmas_tree_2026_deleted_ids_v1';
 const STORAGE_KEY_WISHES = 'eternal_memories_wishes_v1';
 const STORAGE_KEY_PROGRESS = 'eternal_memories_read_progress_v1';

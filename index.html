@@ -7,7 +7,7 @@
 <meta name="description" content="Eternal Memories · 为你珍藏的星光记忆与 3D 粒子圣诞树" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Eternal Memories · 星光记忆" />
-<meta property="og:description" content="请输入专属密钥，点亮为你珍藏的这片星河 ✦" />
+<meta property="og:description" content="开启星光，进入为你珍藏的星河记忆 ✦" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='45%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%23ffe9c4'/%3E%3Cstop offset='50%25' stop-color='%23e9b882'/%3E%3Cstop offset='100%25' stop-color='%23161028'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23090716'/%3E%3Cpath d='M32 10 L36.5 27.5 L54 32 L36.5 36.5 L32 54 L27.5 36.5 L10 32 L27.5 27.5 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
 <title>Eternal Memories · 星光记忆</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1203,11 +1203,25 @@
     padding: 24px 16px;
     overflow-y: auto;
     background:
-      radial-gradient(ellipse 68% 48% at 50% 86%, rgba(128, 70, 198, 0.28) 0%, rgba(52, 28, 108, 0.14) 46%, transparent 74%),
-      radial-gradient(ellipse 52% 46% at 20% 22%, rgba(232, 166, 194, 0.14) 0%, transparent 62%),
-      radial-gradient(ellipse 46% 42% at 84% 26%, rgba(102, 160, 238, 0.14) 0%, transparent 62%),
-      linear-gradient(165deg, #04030b 0%, #09071a 48%, #120b24 100%);
+      radial-gradient(ellipse 95% 42% at 50% 50%, rgba(114, 78, 206, 0.22) 0%, rgba(44, 58, 138, 0.14) 44%, transparent 74%),
+      radial-gradient(ellipse 58% 36% at 18% 78%, rgba(164, 92, 214, 0.22) 0%, transparent 66%),
+      radial-gradient(ellipse 62% 38% at 82% 22%, rgba(76, 152, 238, 0.20) 0%, transparent 66%),
+      radial-gradient(ellipse 46% 30% at 58% 46%, rgba(242, 186, 162, 0.11) 0%, transparent 64%),
+      linear-gradient(145deg, #02030c 0%, #06091e 42%, #0c0a26 72%, #040410 100%);
     transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+  }
+  .auth-gate::before {
+    content: "";
+    position: fixed;
+    inset: -25%;
+    z-index: 0;
+    pointer-events: none;
+    transform: rotate(-24deg);
+    background:
+      radial-gradient(ellipse 72% 16% at 50% 50%, rgba(210, 188, 255, 0.16) 0%, rgba(132, 164, 246, 0.12) 34%, rgba(246, 196, 178, 0.06) 56%, transparent 78%),
+      radial-gradient(ellipse 52% 9% at 48% 50%, rgba(255, 242, 224, 0.12) 0%, rgba(180, 146, 255, 0.08) 48%, transparent 76%);
+    filter: blur(28px);
+    animation: authGalaxyDrift 18s ease-in-out infinite alternate;
   }
   .auth-gate.unlocking {
     opacity: 0;
@@ -1222,50 +1236,54 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 0;
+    z-index: 1;
   }
 
   .auth-aurora {
     position: fixed;
     border-radius: 50%;
-    filter: blur(72px);
+    filter: blur(82px);
     pointer-events: none;
     z-index: 0;
-    opacity: 0.42;
-    animation: authOrbit 14s ease-in-out infinite alternate;
+    opacity: 0.48;
+    animation: authOrbit 16s ease-in-out infinite alternate;
   }
   .auth-aurora-a {
-    width: 380px; height: 380px;
-    top: -110px; left: -80px;
-    background: radial-gradient(circle, rgba(244, 174, 204, 0.48), transparent 70%);
+    width: 440px; height: 440px;
+    bottom: -140px; left: -100px;
+    background: radial-gradient(circle, rgba(168, 102, 232, 0.42), rgba(244, 174, 204, 0.22) 48%, transparent 72%);
   }
   .auth-aurora-b {
-    width: 420px; height: 420px;
-    bottom: -140px; right: -90px;
-    background: radial-gradient(circle, rgba(233, 196, 134, 0.38), rgba(118, 96, 224, 0.22) 55%, transparent 72%);
-    animation-delay: -5s;
+    width: 480px; height: 480px;
+    top: -150px; right: -110px;
+    background: radial-gradient(circle, rgba(84, 164, 248, 0.36), rgba(154, 122, 244, 0.22) 52%, transparent 72%);
+    animation-delay: -6s;
   }
 
   @keyframes authOrbit {
     0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(28px, 22px) scale(1.08); }
+    100% { transform: translate(32px, 24px) scale(1.1); }
+  }
+  @keyframes authGalaxyDrift {
+    0% { transform: rotate(-24deg) translate(-1.5%, 1%) scale(1); opacity: 0.85; }
+    100% { transform: rotate(-22deg) translate(1.5%, -1%) scale(1.06); opacity: 1; }
   }
 
   .auth-card {
     position: relative;
     z-index: 2;
-    width: min(418px, 92vw);
+    width: min(410px, 92vw);
     padding: 36px 32px 28px;
     border-radius: 26px;
-    background: linear-gradient(155deg, rgba(20, 16, 36, 0.78) 0%, rgba(11, 10, 22, 0.86) 100%);
-    border: 1px solid rgba(248, 218, 184, 0.24);
+    background: linear-gradient(155deg, rgba(15, 14, 34, 0.56) 0%, rgba(8, 9, 22, 0.68) 100%);
+    border: 1px solid rgba(232, 218, 255, 0.22);
     box-shadow:
-      0 30px 90px rgba(0, 0, 0, 0.65),
-      0 0 54px rgba(233, 192, 148, 0.10),
-      inset 0 1px 0 rgba(255, 246, 234, 0.16),
-      inset 0 0 36px rgba(248, 196, 218, 0.04);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
+      0 30px 90px rgba(0, 0, 0, 0.58),
+      0 0 64px rgba(154, 138, 246, 0.14),
+      inset 0 1px 0 rgba(255, 248, 240, 0.18),
+      inset 0 0 38px rgba(188, 164, 255, 0.05);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     text-align: center;
     animation: authCardEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
     transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
@@ -1343,17 +1361,10 @@
 
   .auth-cn-title {
     font-family: var(--font-serif-cn);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 400;
-    letter-spacing: 0.24em;
+    letter-spacing: 0.32em;
     color: rgba(255, 248, 240, 0.90);
-    margin-bottom: 10px;
-  }
-
-  .auth-subtitle {
-    font-size: 12.5px;
-    line-height: 1.65;
-    color: rgba(226, 220, 238, 0.66);
     margin-bottom: 24px;
   }
 
@@ -1579,8 +1590,8 @@
 </style>
 </head>
 <body data-theme="roseGold" class="auth-locked">
-  <!-- 专属星光登录密匣 -->
-  <div class="auth-gate" id="authGate" role="dialog" aria-modal="true" aria-label="星光记忆登录验证">
+  <!-- 星河登录页 -->
+  <div class="auth-gate" id="authGate" role="dialog" aria-modal="true" aria-label="星光记忆登录">
     <canvas class="auth-star-canvas" id="authStarCanvas" aria-hidden="true"></canvas>
     <div class="auth-aurora auth-aurora-a" aria-hidden="true"></div>
     <div class="auth-aurora auth-aurora-b" aria-hidden="true"></div>
@@ -1598,14 +1609,13 @@
           </defs>
         </svg>
       </div>
-      <div class="auth-kicker">✦ &nbsp; PRIVATE STARLIGHT ARCHIVE &nbsp; ✦</div>
+      <div class="auth-kicker">✦ &nbsp; STARLIGHT GALAXY &nbsp; ✦</div>
       <h1 class="auth-script-title">Eternal Memories</h1>
-      <div class="auth-cn-title">星光记忆 · 专属密匣</div>
-      <p class="auth-subtitle">唯有持有专属密钥的人，方能拆开这封来信，点亮为你珍藏的星河</p>
+      <div class="auth-cn-title">星光记忆</div>
 
       <form class="auth-form" id="authForm" novalidate>
         <div class="auth-field">
-          <label class="auth-label" for="authUsername">专属账号</label>
+          <label class="auth-label" for="authUsername">账号</label>
           <div class="auth-input-wrap">
             <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="8" r="4" />
@@ -1616,13 +1626,13 @@
         </div>
 
         <div class="auth-field">
-          <label class="auth-label" for="authPassword">专属密码</label>
+          <label class="auth-label" for="authPassword">密码</label>
           <div class="auth-input-wrap">
             <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
               <rect x="4" y="11" width="16" height="10" rx="2.5" />
               <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
             </svg>
-            <input class="auth-input" id="authPassword" name="password" type="password" placeholder="请输入专属密码" autocomplete="current-password" />
+            <input class="auth-input" id="authPassword" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" />
             <button class="auth-eye-btn" id="authTogglePwd" type="button" aria-label="显示密码" title="显示 / 隐藏密码">
               <svg viewBox="0 0 24 24">
                 <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
@@ -1637,7 +1647,6 @@
             <input id="authRemember" type="checkbox" />
             <span>在此设备保持登录</span>
           </label>
-          <span class="auth-tag">✦ 专属私密访问</span>
         </div>
 
         <div class="auth-feedback" aria-live="polite">
@@ -1646,7 +1655,7 @@
         </div>
 
         <button class="auth-submit" id="authSubmit" type="submit">
-          <span class="auth-btn-text">✦ 开启星光记忆</span>
+          <span class="auth-btn-text">开启星光</span>
         </button>
       </form>
 
@@ -1717,7 +1726,7 @@
         <span class="theme-dot" id="quickThemeDot"></span>
         <span id="quickThemeLabel">紫金星河</span>
       </button>
-      <button class="replay-letter-btn" id="btnLockSite" type="button" title="锁定并返回登录密匣">
+      <button class="replay-letter-btn" id="btnLockSite" type="button" title="锁定并返回登录页">
         <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7.5a4 4 0 0 1 8 0V11" /></svg>
         <span>锁定</span>
       </button>
@@ -2063,7 +2072,7 @@
   <video id="webcamVideo" playsinline muted></video>
 
   <!-- 专属访问登录认证模块（未登录前不加载记忆数据与 3D 场景） -->
-  <script src="./auth.js?v=1"></script>
+  <script src="./auth.js?v=2"></script>
 
 <script type="module">
 /* ============================================================================

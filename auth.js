@@ -139,7 +139,7 @@
     window.location.reload();
   };
 
-  // 轻量星空与微光雪尘背景（仅在登录页显示期间运行，解锁后立即销毁）
+  // 流动星河与深空星尘背景（仅在登录页显示期间运行，解锁后立即销毁）
   function startAuthStarfield(canvas) {
     if (!canvas) return () => {};
     const ctx = canvas.getContext('2d');
@@ -150,10 +150,27 @@
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let stars = [];
-    let motes = [];
-    let shootingStar = null;
-    let nextShootAt = performance.now() + 2600;
+    let deepStars = [];
+    let riverStars = [];
+    let nebulaClouds = [];
+    let brightFlares = [];
+    let shootingStars = [];
+    let nextShootAt = performance.now() + 1800;
+
+    // 高斯近似随机数，让星河中心光带自然致密、边缘柔和消散
+    const gauss = () => ((Math.random() + Math.random() + Math.random()) / 3 - 0.5) * 2;
+
+    // 计算斜穿画面的星河主轴坐标（从左下向右上微微蜿蜒）
+    function galaxyPoint(t, spread) {
+      const xBase = width * (-0.12 + t * 1.24);
+      const yBase = height * (0.94 - t * 0.88) + Math.sin(t * Math.PI * 1.85) * height * 0.065;
+      const nx = -0.58;
+      const ny = -0.81;
+      return {
+        x: xBase + nx * spread,
+        y: yBase + ny * spread
+      };
+    }
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -165,100 +182,213 @@
       canvas.style.height = height + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const starCount = Math.min(180, Math.max(85, Math.floor((width * height) / 9500)));
-      stars = Array.from({ length: starCount }, () => ({
+      const diag = Math.hypot(width, height);
+      const bandWidth = diag * 0.22;
+
+      // 1. 星河沿线星云光团（蓝紫、星粉、暖香槟金交织）
+      const cloudPalette = [
+        'rgba(138, 108, 242, 0.12)',
+        'rgba(86, 152, 248, 0.11)',
+        'rgba(222, 146, 214, 0.09)',
+        'rgba(248, 210, 168, 0.07)',
+        'rgba(116, 186, 255, 0.09)'
+      ];
+      nebulaClouds = Array.from({ length: 16 }, (_, idx) => {
+        const t = (idx + 0.35 + Math.random() * 0.3) / 16;
+        const spread = gauss() * bandWidth * 0.45;
+        return {
+          t,
+          spread,
+          r: diag * (0.09 + Math.random() * 0.11),
+          color: cloudPalette[idx % cloudPalette.length],
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.00035 + Math.random() * 0.00045
+        };
+      });
+
+      // 2. 满天深空背景星辰
+      const deepCount = Math.min(180, Math.max(95, Math.floor((width * height) / 9200)));
+      const starColors = ['#ffffff', '#e4eeff', '#c9dfff', '#f8d7a8', '#f7c5df', '#d7c8ff'];
+      deepStars = Array.from({ length: deepCount }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        r: 0.55 + Math.random() * 1.45,
-        baseA: 0.25 + Math.random() * 0.6,
+        r: 0.45 + Math.random() * 1.15,
+        baseA: 0.22 + Math.random() * 0.52,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.001 + Math.random() * 0.0022,
-        tint: Math.random() < 0.28 ? '#f8d9a8' : (Math.random() < 0.45 ? '#f8c3d8' : '#e6f0ff')
+        speed: 0.0009 + Math.random() * 0.0022,
+        color: starColors[Math.floor(Math.random() * starColors.length)]
       }));
 
-      const moteCount = Math.min(46, Math.max(22, Math.floor(width / 34)));
-      motes = Array.from({ length: moteCount }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: 1.1 + Math.random() * 2.2,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: 0.16 + Math.random() * 0.36,
-        sway: Math.random() * Math.PI * 2,
-        alpha: 0.16 + Math.random() * 0.32
-      }));
+      // 3. 沿着星河主光带缓慢流动的高密度璀璨星粒
+      const riverCount = Math.min(420, Math.max(220, Math.floor(diag / 3.6)));
+      riverStars = Array.from({ length: riverCount }, () => {
+        const t = Math.random();
+        const spread = gauss() * bandWidth;
+        const nearCore = Math.max(0, 1 - Math.abs(spread) / bandWidth);
+        return {
+          t,
+          spread,
+          drift: 0.000012 + Math.random() * 0.000024,
+          waveAmp: 2 + Math.random() * 8,
+          waveFreq: 0.0004 + Math.random() * 0.0007,
+          r: (0.45 + Math.random() * 1.35) * (0.75 + nearCore * 0.55),
+          baseA: (0.28 + Math.random() * 0.62) * (0.55 + nearCore * 0.5),
+          phase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.0012 + Math.random() * 0.003,
+          color: starColors[Math.floor(Math.random() * starColors.length)],
+          glow: nearCore > 0.55 && Math.random() < 0.22
+        };
+      });
+
+      // 4. 星河中点缀的十余颗十字星芒亮星
+      brightFlares = Array.from({ length: 14 }, () => {
+        const t = 0.08 + Math.random() * 0.84;
+        const spread = gauss() * bandWidth * 0.65;
+        return {
+          t,
+          spread,
+          size: 5 + Math.random() * 7,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.0014 + Math.random() * 0.0018,
+          color: Math.random() < 0.45 ? '#fff3d6' : (Math.random() < 0.5 ? '#dcebff' : '#ffd8ea')
+        };
+      });
+    }
+
+    function drawFourPointStar(x, y, size, alpha, color) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, size * 1.8);
+      g.addColorStop(0, color);
+      g.addColorStop(0.35, 'rgba(220, 232, 255, 0.26)');
+      g.addColorStop(1, 'rgba(220, 232, 255, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, size * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.05;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x - size, y);
+      ctx.lineTo(x + size, y);
+      ctx.moveTo(x, y - size);
+      ctx.lineTo(x, y + size);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(1.1, size * 0.16), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
 
     function draw(now) {
       if (!running) return;
       ctx.clearRect(0, 0, width, height);
 
-      // 闪烁星辰
-      for (let i = 0; i < stars.length; i++) {
-        const s = stars[i];
-        const tw = 0.55 + 0.45 * Math.sin(now * s.speed + s.phase);
+      // 1. 绘制柔和呼吸的银河星云雾带
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < nebulaClouds.length; i++) {
+        const c = nebulaClouds[i];
+        const pt = galaxyPoint(c.t, c.spread + Math.sin(now * c.speed + c.phase) * 14);
+        const pulse = 0.85 + 0.15 * Math.sin(now * c.speed * 1.3 + c.phase);
+        const r = c.r * pulse;
+        const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r);
+        grad.addColorStop(0, c.color);
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 2. 深空背景星
+      for (let i = 0; i < deepStars.length; i++) {
+        const s = deepStars[i];
+        const tw = 0.52 + 0.48 * Math.sin(now * s.speed + s.phase);
         ctx.globalAlpha = s.baseA * tw;
-        ctx.fillStyle = s.tint;
+        ctx.fillStyle = s.color;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 缓缓飘落的微光雪尘
-      for (let i = 0; i < motes.length; i++) {
-        const m = motes[i];
-        m.sway += 0.008;
-        m.x += m.vx + Math.sin(m.sway) * 0.18;
-        m.y += m.vy;
-        if (m.y > height + 8) { m.y = -8; m.x = Math.random() * width; }
-        if (m.x < -8) m.x = width + 8;
-        if (m.x > width + 8) m.x = -8;
+      // 3. 缓慢流淌的星河粒子带
+      for (let i = 0; i < riverStars.length; i++) {
+        const s = riverStars[i];
+        s.t += s.drift;
+        if (s.t > 1.06) s.t -= 1.12;
+        const wobble = Math.sin(now * s.waveFreq + s.phase) * s.waveAmp;
+        const pt = galaxyPoint(s.t, s.spread + wobble);
+        if (pt.x < -12 || pt.x > width + 12 || pt.y < -12 || pt.y > height + 12) continue;
 
-        const grad = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 2.4);
-        grad.addColorStop(0, `rgba(255, 240, 220, ${m.alpha})`);
-        grad.addColorStop(1, 'rgba(255, 240, 220, 0)');
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = grad;
+        const tw = 0.48 + 0.52 * Math.sin(now * s.twinkleSpeed + s.phase);
+        const alpha = s.baseA * tw;
+        if (s.glow) {
+          const halo = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, s.r * 3.4);
+          halo.addColorStop(0, s.color);
+          halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.globalAlpha = alpha * 0.55;
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, s.r * 3.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = s.color;
         ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r * 2.4, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 偶发细流星
-      if (!shootingStar && now >= nextShootAt) {
-        shootingStar = {
-          x: width * (0.15 + Math.random() * 0.65),
-          y: height * (0.06 + Math.random() * 0.28),
-          vx: 8.5 + Math.random() * 4.5,
-          vy: 3.2 + Math.random() * 2.4,
-          life: 0,
-          maxLife: 38 + Math.random() * 18
-        };
+      // 4. 星河闪烁十字亮星
+      for (let i = 0; i < brightFlares.length; i++) {
+        const f = brightFlares[i];
+        const pt = galaxyPoint(f.t, f.spread);
+        const tw = 0.45 + 0.55 * Math.sin(now * f.speed + f.phase);
+        drawFourPointStar(pt.x, pt.y, f.size * (0.82 + tw * 0.3), tw * 0.9, f.color);
       }
-      if (shootingStar) {
-        shootingStar.life += 1;
-        shootingStar.x += shootingStar.vx;
-        shootingStar.y += shootingStar.vy;
-        const p = shootingStar.life / shootingStar.maxLife;
-        const alpha = Math.sin(p * Math.PI) * 0.85;
-        const tailX = shootingStar.x - shootingStar.vx * 8.5;
-        const tailY = shootingStar.y - shootingStar.vy * 8.5;
-        const lg = ctx.createLinearGradient(shootingStar.x, shootingStar.y, tailX, tailY);
-        lg.addColorStop(0, `rgba(255, 246, 232, ${alpha})`);
-        lg.addColorStop(0.45, `rgba(248, 196, 214, ${alpha * 0.55})`);
-        lg.addColorStop(1, 'rgba(248, 196, 214, 0)');
+
+      // 5. 划过星河的细流星
+      if (now >= nextShootAt && shootingStars.length < 2) {
+        shootingStars.push({
+          x: width * (0.12 + Math.random() * 0.68),
+          y: height * (0.05 + Math.random() * 0.34),
+          vx: 9.2 + Math.random() * 4.8,
+          vy: 3.1 + Math.random() * 2.6,
+          life: 0,
+          maxLife: 36 + Math.random() * 20
+        });
+        nextShootAt = now + 2600 + Math.random() * 3800;
+      }
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        st.life += 1;
+        st.x += st.vx;
+        st.y += st.vy;
+        const p = st.life / st.maxLife;
+        const alpha = Math.sin(p * Math.PI) * 0.92;
+        const tailX = st.x - st.vx * 9.5;
+        const tailY = st.y - st.vy * 9.5;
+        const lg = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
+        lg.addColorStop(0, `rgba(255, 250, 240, ${alpha})`);
+        lg.addColorStop(0.35, `rgba(182, 214, 255, ${alpha * 0.65})`);
+        lg.addColorStop(0.7, `rgba(232, 180, 255, ${alpha * 0.32})`);
+        lg.addColorStop(1, 'rgba(232, 180, 255, 0)');
         ctx.globalAlpha = 1;
         ctx.strokeStyle = lg;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.7;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(shootingStar.x, shootingStar.y);
+        ctx.moveTo(st.x, st.y);
         ctx.lineTo(tailX, tailY);
         ctx.stroke();
 
-        if (shootingStar.life >= shootingStar.maxLife) {
-          shootingStar = null;
-          nextShootAt = now + 3800 + Math.random() * 4800;
-        }
+        if (st.life >= st.maxLife) shootingStars.splice(i, 1);
       }
 
       ctx.globalAlpha = 1;
@@ -360,12 +490,12 @@
         const password = passInput ? passInput.value : '';
 
         if (!username) {
-          showError('请先输入专属账号');
+          showError('请先输入账号');
           if (userInput) userInput.focus();
           return;
         }
         if (!password) {
-          showError('请先输入专属密码');
+          showError('请先输入密码');
           if (passInput) passInput.focus();
           return;
         }
@@ -396,7 +526,7 @@
             if (submitBtn) {
               submitBtn.classList.remove('loading');
               submitBtn.classList.add('success');
-              submitBtn.querySelector('.auth-btn-text').textContent = '✦ 密钥已点亮，正在进入…';
+              submitBtn.querySelector('.auth-btn-text').textContent = '星光已点亮，正在进入…';
             }
 
             setTimeout(() => {
@@ -404,7 +534,7 @@
               finishUnlock(payload, false);
             }, 820);
           } else {
-            showError('账号或密码不正确，请确认专属密钥后再试');
+            showError('账号或密码不正确，请确认后再试');
             if (passInput) {
               passInput.select();
               passInput.focus();
